@@ -1,0 +1,507 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Still House CRM</title>
+<meta name="claude:search" content="Mobilni CRM za prodaju podnih obloga i ugradnju: upiti, kupci, ponude, zadaci i katalog. Radi na telefonu, sprema podatke u bazu i izvozi sve u Excel. Aplikacija nalik tablici za praćenje prodaje parketa i kemije.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one-screen phone app. Sticky top bar, scrolling list, fixed bottom tab bar, sheet-style editor.
+   Palette follows the navy of the original Excel header (17365D), warm quiet neutrals. */
+:root{
+  --bg:#f5f4f1; --surface:#ffffff; --fg:#1d232b; --muted:#6a727c; --line:#e1ded8;
+  --accent:#17365d; --accent-fg:#ffffff; --accent-soft:#e3eaf3;
+  --good:#1f7a4d; --warn:#a86b0a; --bad:#b3372f;
+  --good-bg:#e1f1e8; --warn-bg:#f8ecd2; --bad-bg:#f7dfdc;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --surface:#1b2128; --fg:#e8eaed; --muted:#97a0ab; --line:#2b333c;
+  --accent:#8fb4e6; --accent-fg:#0f1a2b; --accent-soft:#223249;
+  --good:#6cc596; --warn:#e0b25a; --bad:#ef8a82;
+  --good-bg:#16352a; --warn-bg:#3a2e12; --bad-bg:#3d1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161b; --surface:#1b2128; --fg:#e8eaed; --muted:#97a0ab; --line:#2b333c;
+  --accent:#8fb4e6; --accent-fg:#0f1a2b; --accent-soft:#223249;
+  --good:#6cc596; --warn:#e0b25a; --bad:#ef8a82;
+  --good-bg:#16352a; --warn-bg:#3a2e12; --bad-bg:#3d1f1d; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--font-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+#app{max-width:720px;margin:0 auto;height:100%;display:flex;flex-direction:column;min-width:0}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px}
+header.top h1{font:600 20px/1.1 var(--font-head);margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .brand{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;font-family:var(--font-body);font-weight:500;margin-bottom:2px}
+main{flex:1;overflow-y:auto;min-height:0;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:500;min-height:40px}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad);background:transparent}
+.btn.small{padding:6px 10px;min-height:32px;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:42px}
+textarea{min-height:88px;resize:vertical}
+input[readonly]{background:var(--bg);color:var(--muted)}
+.tools{display:flex;gap:8px;padding-bottom:10px;flex-wrap:wrap}
+.tools input{flex:1 1 160px;min-width:0}
+.tools select{flex:0 1 150px;min-width:0}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-width:0}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .side{text-align:right;flex:none;max-width:45%}
+.row .amt{font:600 15px var(--font-head);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:99px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.empty{color:var(--muted);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:center}
+nav.tabs .in{display:flex;width:100%;max-width:720px}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;padding:6px 2px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="true"]{color:var(--accent);font-weight:600}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:19;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+.fab svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px;min-width:0;text-align:left}
+.stat .n{font:600 24px/1.1 var(--font-head);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:4px}
+.stat.alert .n{color:var(--bad)}
+h2.sec{font:600 13px var(--font-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:94%;display:flex;flex-direction:column;border-radius:18px 18px 0 0}
+.sheet .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.sheet .hd h3{margin:0;flex:1;font:600 18px var(--font-head)}
+.sheet form{overflow-y:auto;padding:4px 16px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sheet .full{grid-column:1/-1}
+.sheet label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.sheet .ft{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.sheet .ft .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:90%}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.item .itot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item .t{white-space:normal}
+.note{color:var(--muted);font-size:13px}
+@media (max-width:420px){.sheet form{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.scrim{animation:f .15s}@keyframes f{from{opacity:0}}}
+</style>
+
+<div id="app">
+  <header class="top"><h1><span class="brand">Still House</span><span id="ttl">Pregled</span></h1><button class="btn small" id="expBtn" hidden>Izvoz u Excel</button></header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<button class="fab" id="fab" aria-label="Dodaj novi zapis" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="tabs" aria-label="Glavna navigacija"><div class="in" id="tabs"></div></nav>
+<div id="layer"></div><div id="layer2"></div>
+
+<script>
+"use strict";
+/* ---------- Schema (mirrors the Excel workbook) ---------- */
+const O={
+ klijent:["Privatni","Obrt/tvrtka","Majstor","Arhitekt/dizajner","Investitor","Upravitelj apartmana"],
+ izvor:["Google","Facebook","Instagram","WhatsApp","Preporuka","Njuškalo","Partner","Telefon","Drugo"],
+ interes:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Podne obloge - ostalo","Ljepilo","Lak/ulje","Temeljni premaz","Brusenje/lakiranje","Ugradnja","Restauracija","Kombinirano"],
+ uStatus:["Novo","Kontaktiran","Kvalificiran","Priprema ponude","Ponuda poslana","Pregovori","Dobiveno","Izgubljeno","Odgođeno"],
+ kontakt:["Telefon","WhatsApp","E-mail"],
+ vrsta:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Kemija","Ugradnja","Restauracija","Kombinirano","Drugo"],
+ pStatus:["U pripremi","Poslano","Čeka odgovor","Pregovori","Prihvaćeno","Izgubljeno","Otkazano","Isporučeno/Završeno"],
+ prio:["Nizak","Srednji","Visok","Hitan"],
+ zStatus:["Otvoreno","U tijeku","Čeka klijenta","Završeno","Otkazano"],
+ kat:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Ljepilo","Temeljni premaz","Lak","Ulje","Kit/masa za fuge","Sredstvo za čišćenje","Podložni materijal","Profil/letvica","Alat","Ostalo"],
+ jed:["kom","kg","l","ml","m²","m","komplet"]
+};
+const F=(k,l,t,x)=>Object.assign({k,l,t:t||"text"},x||{});
+const SHEETS={
+ upiti:{title:"Upiti",one:"Novi upit",prefix:"L",idk:"id",
+  fields:[F("id","ID upita","id"),F("datum","Datum upita","date",{def:"today"}),F("ime","Ime i prezime / tvrtka","text",{full:1}),F("telefon","Telefon","tel"),F("email","E-mail","email"),F("grad","Grad / područje"),F("tip","Tip klijenta","select",{o:O.klijent}),F("izvor","Izvor upita","select",{o:O.izvor}),F("interes","Interes","select",{o:O.interes}),F("m2","Površina m²","number"),F("budzet","Okvirni budžet €","number"),F("status","Status","select",{o:O.uStatus,def:"Novo"}),F("sljedeci","Sljedeći kontakt","date"),F("osoba","Odgovorna osoba"),F("kampanja","Kampanja / oglas (Meta)"),F("leadid","Meta lead ID"),F("biljeske","Bilješke","area",{full:1})],
+  wa:"ime",title_:r=>r.ime||"(bez imena)",sub:r=>[r.interes,r.grad,r.telefon].filter(Boolean).join(" · "),status:"status",amt:r=>r.budzet?eur(r.budzet):"",statusOpts:O.uStatus},
+ kupci:{title:"Kupci",one:"Novi kupac",prefix:"C",idk:"id",
+  fields:[F("id","ID kupca","id"),F("naziv","Naziv / ime","text",{full:1}),F("tip","Tip klijenta","select",{o:O.klijent}),F("kontakt","Kontakt osoba"),F("telefon","Telefon","tel"),F("email","E-mail","email"),F("adresa","Adresa","text",{full:1}),F("grad","Grad"),F("oib","OIB (samo ako je potreban)"),F("pref","Preferirani kontakt","select",{o:O.kontakt}),F("zadnja","Datum zadnje kupnje","date"),F("prodaja","Ukupna prodaja €","number"),F("napomene","Napomene","area",{full:1})],
+  wa:"naziv",title_:r=>r.naziv||"(bez naziva)",sub:r=>[r.grad,r.telefon].filter(Boolean).join(" · "),status:"tip",amt:r=>r.prodaja?eur(r.prodaja):"",statusOpts:O.klijent},
+ ponude:{title:"Ponude",one:"Nova ponuda",prefix:"P",idk:"id",
+  fields:[F("id","ID ponude","id"),F("datum","Datum","date",{def:"today"}),F("ref","ID upita / kupca"),F("kupacid","ID kupca"),F("kupac","Kupac","text",{full:1}),F("grad","Grad"),F("vrsta","Vrsta","select",{o:O.vrsta}),F("opis","Opis","area",{full:1}),F("stavke","Stavke","items"),F("materijal","Iznos materijala €","number"),F("usluga","Iznos usluge €","number"),F("dostava","Dostava €","number"),F("ukupno","Ukupno €","calc",{f:r=>(r.materijal===""&&r.usluga===""&&r.dostava==="")?"":n(r.materijal)+n(r.usluga)+n(r.dostava)}),F("nabavna","Nabavna vrijednost €","number"),F("dobit","Bruto dobit €","calc",{f:r=>(r.ukupno===""||r.nabavna===""||r.ukupno==null||r.nabavna==null)?"":r.ukupno-r.nabavna}),F("marza","Marža %","calc",{f:r=>r.ukupno?(r.dobit/r.ukupno*100):0,pct:1}),F("status","Status","select",{o:O.pStatus,def:"U pripremi"}),F("rok","Rok valjanosti","date"),F("realizacija","Datum realizacije","date"),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.kupac||"(bez kupca)",sub:r=>[r.id,r.vrsta,r.grad].filter(Boolean).join(" · "),status:"status",amt:r=>r.ukupno!==""&&r.ukupno!=null?eur(r.ukupno):"",statusOpts:O.pStatus},
+ zadaci:{title:"Zadaci",one:"Novi zadatak",prefix:"T",idk:"id",
+  fields:[F("id","ID zadatka","id"),F("unos","Datum unosa","date",{def:"today"}),F("rok","Rok","date"),F("ref","ID kupca/upita"),F("klijent","Klijent"),F("zadatak","Zadatak","area",{full:1}),F("prio","Prioritet","select",{o:O.prio,def:"Srednji"}),F("status","Status","select",{o:O.zStatus,def:"Otvoreno"}),F("osoba","Odgovorna osoba"),F("rezultat","Rezultat / bilješka","area",{full:1})],
+  title_:r=>r.zadatak||"(bez opisa)",sub:r=>[r.klijent,r.rok?("rok "+dmy(r.rok)):""].filter(Boolean).join(" · "),status:"status",amt:r=>"",statusOpts:O.zStatus},
+ katalog:{title:"Katalog",one:"Novi artikl",prefix:"",idk:"sku",
+  fields:[F("sku","SKU","text",{req:1}),F("brend","Brend"),F("naziv","Naziv proizvoda","text",{full:1}),F("kat","Kategorija","select",{o:O.kat}),F("jed","Jedinica","select",{o:O.jed}),F("nabavna","Nabavna cijena €","number"),F("prodajna","Prodajna cijena €","number"),F("marza","Marža %","calc",{f:r=>r.prodajna?((r.prodajna-r.nabavna)/r.prodajna*100):0,pct:1}),F("zaliha","Zaliha","number"),F("minzal","Minimalna zaliha","number"),F("dobavljac","Dobavljač"),F("rokisp","Rok isporuke"),F("tds","TDS link","url",{full:1}),F("sds","SDS link","url",{full:1}),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.naziv||r.sku,sub:r=>[r.sku,r.brend,r.kat].filter(Boolean).join(" · "),status:"kat",amt:r=>r.prodajna?eur(r.prodajna):"",statusOpts:O.kat}
+};
+const TABS=[["pregled","Pregled",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],["upiti","Upiti",'<path d="M4 5h16v11H9l-5 4z"/>'],["ponude","Ponude",'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'],["zadaci","Zadaci",'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],["kupci","Kupci",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],["katalog","Katalog",'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>']];
+
+/* ---------- WhatsApp ---------- */
+const WA_T=[
+ {l:"Prvi odgovor na upit",t:"Dobar dan {ime}, hvala na upitu za Still House. Možete li mi reći površinu prostora i koju vrstu poda želite (parket, laminat, vinil)? Rado ću pripremiti ponudu."},
+ {l:"Dogovor termina mjerenja",t:"Dobar dan {ime}, predlažem da dođem izmjeriti prostor i pogledati podlogu. Koji termin Vam odgovara ovaj tjedan?"},
+ {l:"Ponuda poslana, provjera",t:"Dobar dan {ime}, javljam se u vezi ponude koju sam Vam poslao. Imate li pitanja ili želite izmjene?"},
+ {l:"Upute za njegu poda",t:"Dobar dan {ime}, šaljem upute za njegu poda: prvih 48 sati ne hodati u cipelama i ne postavljati namještaj, kasnije čistiti samo sredstvom za parket i blago vlažnom krpom. Za svako pitanje sam tu."},
+ {l:"Prazna poruka",t:""}];
+function waNum(raw){let d=String(raw||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))return d.slice(1).replace(/\D/g,"");d=d.replace(/\D/g,"");if(d.startsWith("00"))return d.slice(2);if(d.startsWith("0"))return d.length>=8?"385"+d.slice(1):"";return d.length>=8?d:""}
+
+/* ---------- Meta Lead Ads CSV import ---------- */
+function parseDelim(text){
+  text=text.replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/)[0]||"";
+  const cnt=c=>(first.match(new RegExp(c==="\t"?"\\t":"\\"+c,"g"))||[]).length;
+  const d=[[",",cnt(",")],[";",cnt(";")],["\t",cnt("\t")]].sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[]}
+    else cur+=c}
+  row.push(cur);if(row.some(x=>x.trim()!==""))rows.push(row);
+  return rows;
+}
+function mapMetaLeads(rows){
+  if(rows.length<2)return[];
+  const H=rows[0].map(h=>h.trim().toLowerCase().replace(/[\s-]+/g,"_"));
+  const col=(...names)=>{for(const n of names){const i=H.indexOf(n);if(i>=0)return i}return -1};
+  const iId=col("id","lead_id","leadgen_id"),iDate=col("created_time","created","datum"),iName=col("full_name","name","ime_i_prezime","ime"),iFirst=col("first_name","ime"),iLast=col("last_name","prezime"),
+    iTel=col("phone_number","phone","telefon","broj_telefona","mobitel"),iMail=col("email","e-mail","e_mail"),iCity=col("city","grad"),iCamp=col("campaign_name","campaign","kampanja"),iAd=col("ad_name","adset_name"),iForm=col("form_name"),iPlat=col("platform");
+  const g=(r,i)=>i>=0?(r[i]||"").trim():"";
+  const used=new Set([iId,iDate,iName,iFirst,iLast,iTel,iMail,iCity,iCamp,iAd,iForm,iPlat]);
+  const out=[];
+  for(const r of rows.slice(1)){
+    const ime=g(r,iName)||[g(r,iFirst),g(r,iLast)].filter(Boolean).join(" ");
+    const extra=H.map((h,i)=>used.has(i)||!(r[i]||"").trim()?"":h.replace(/_/g," ")+": "+r[i].trim()).filter(Boolean).join("; ");
+    const plat=g(r,iPlat).toLowerCase();
+    const dt=/^\d{4}-\d\d-\d\d/.exec(g(r,iDate));
+    out.push({leadid:g(r,iId).replace(/^l:/,""),datum:dt?dt[0]:today(),ime,telefon:g(r,iTel).replace(/^p:/,""),email:g(r,iMail),grad:g(r,iCity),izvor:plat.startsWith("ig")||plat.includes("instagram")?"Instagram":"Facebook",kampanja:[g(r,iCamp),g(r,iAd)].filter(Boolean).join(" / "),biljeske:[g(r,iForm)?"Obrazac: "+g(r,iForm):"",extra].filter(Boolean).join("; ")});
+  }
+  return out.filter(x=>x.ime||x.telefon||x.email);
+}
+function openImport(){
+  const close=()=>{$("#layer").replaceChildren()};
+  let parsed=[];
+  const info=el("div",{class:"note"},"Meta: Leads Center, odaberi obrazac, Preuzmi (CSV). Zatim odaberi datoteku ili zalijepi sadržaj.");
+  const file=el("input",{type:"file",id:"imp_f",accept:".csv,.tsv,.txt,text/csv"});
+  const ta=el("textarea",{id:"imp_t",placeholder:"…ili zalijepi CSV ovdje"});
+  const go=el("button",{type:"button",class:"btn primary",disabled:true},"Uvezi");
+  const dupOf=l=>l.leadid&&Object.values(cache.upiti).some(u=>u.leadid===l.leadid);
+  const analyze=text=>{
+    parsed=mapMetaLeads(parseDelim(text));
+    const fresh=parsed.filter(l=>!dupOf(l));
+    info.textContent=parsed.length?("Pronađeno leadova: "+parsed.length+". Novih: "+fresh.length+(parsed.length-fresh.length?(", već uvezenih: "+(parsed.length-fresh.length)):"")+"."):"Nisam našao leadove. Provjeri da prvi red sadrži nazive stupaca (npr. full_name, phone_number, email).";
+    go.disabled=!fresh.length;go.textContent=fresh.length?("Uvezi "+fresh.length):"Uvezi";
+  };
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;let t=await f.text();if(t.includes("\u0000"))t=new TextDecoder("utf-16le").decode(await f.arrayBuffer());ta.value="";analyze(t)});
+  ta.addEventListener("input",()=>analyze(ta.value));
+  go.addEventListener("click",async()=>{
+    go.disabled=true;let ok=0;
+    const fresh=parsed.filter(l=>!dupOf(l));
+    for(const l of fresh){const id=nextId("upiti");const rec=Object.assign({id,tip:"Privatni",interes:"",m2:"",budzet:"",status:"Novo",sljedeci:today(),osoba:""},l);if(await saveRec("upiti",rec))ok++}
+    close();toast("Uvezeno upita: "+ok);
+  });
+  $("#layer").replaceChildren(el("div",{class:"scrim",onclick:e=>{if(e.target===e.currentTarget)close()}},
+    el("div",{class:"sheet",role:"dialog","aria-label":"Uvoz Meta leadova"},el("div",{class:"hd"},el("h3",{},"Uvoz Meta leadova"),el("button",{class:"btn small",onclick:close},"Zatvori")),
+      el("div",{style:"padding:4px 16px 12px;display:grid;gap:10px;overflow-y:auto"},info,file,ta),el("div",{class:"ft"},go))));
+}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const n=v=>(v===""||v==null||isNaN(+v))?0:+v;
+const eur=v=>new Intl.NumberFormat("hr-HR",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(+v);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dmy=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?`${m[3]}.${m[2]}.${m[1]}.`:(s||"")};
+const el=(tag,attrs,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+function toast(t){const e=el("div",{class:"toast",role:"status"},t);document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function pillClass(sheet,v){const g=["Dobiveno","Prihvaćeno","Isporučeno/Završeno","Završeno"],b=["Izgubljeno","Otkazano","Hitan"],w=["Čeka klijenta","Odgođeno","Pregovori","Visok","Čeka odgovor"];return g.includes(v)?"good":b.includes(v)?"bad":w.includes(v)?"warn":""}
+function calcAll(sh,r){const out=Object.assign({},r);for(const f of SHEETS[sh].fields)if(f.t==="calc")out[f.k]=f.f(out);return out}
+
+/* ---------- storage: shared db when available, localStorage otherwise ---------- */
+const cache={upiti:{},kupci:{},ponude:{},zadaci:{},katalog:{}};
+let db=null,usingDb=false;
+const LS=k=>"stillhouse_crm_"+k;
+function lsLoad(){for(const s in cache){try{cache[s]=JSON.parse(localStorage.getItem(LS(s))||"{}")}catch(e){cache[s]={}}}}
+function lsSave(s){try{localStorage.setItem(LS(s),JSON.stringify(cache[s]))}catch(e){toast("Spremanje u preglednik nije uspjelo")}}
+async function saveRec(sh,rec){const id=rec[SHEETS[sh].idk];cache[sh][id]=rec;if(usingDb){try{await db.collection("crm_"+sh).doc(id).set(rec)}catch(e){toast("Spremanje nije uspjelo: "+(e.message||e.code));return false}}else lsSave(sh);render();return true}
+async function delRec(sh,id){delete cache[sh][id];if(usingDb){try{await db.collection("crm_"+sh).doc(id).delete()}catch(e){toast("Brisanje nije uspjelo");return}}else lsSave(sh);render()}
+async function initStore(){
+  let timer=setTimeout(()=>{if(!usingDb){lsLoad();render()}},10000);
+  try{db=await claude.use("db")}catch(e){db=null}
+  clearTimeout(timer);
+  if(!db){lsLoad();render();return}
+  usingDb=true;
+  for(const s of Object.keys(cache)){
+    db.collection("crm_"+s).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=d.data());cache[s]=m;if(!$("#layer").firstChild)render()},()=>{});
+  }
+  render();
+}
+
+/* ---------- views ---------- */
+let view="pregled",q="",statusF="";
+function setView(v){view=v;q="";statusF="";render();$("#main").scrollTop=0}
+function renderTabs(){const t=$("#tabs");t.replaceChildren(...TABS.map(([k,l,svg])=>{const b=el("button",{"aria-current":String(view===k),onclick:()=>setView(k)});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';b.append(l);return b}))}
+function recs(sh){return Object.values(cache[sh]).map(r=>calcAll(sh,r))}
+function render(){
+  renderTabs();
+  const m=$("#main");
+  $("#ttl").textContent=view==="pregled"?"Pregled":SHEETS[view].title;
+  $("#fab").hidden=view==="pregled";
+  $("#expBtn").hidden=view!=="pregled";
+  if(view==="pregled")return renderDash(m);
+  renderList(m,view);
+}
+function renderDash(m){
+  const U=recs("upiti"),P=recs("ponude"),Z=recs("zadaci"),K=recs("katalog"),t=today();
+  const won=P.filter(p=>["Prihvaćeno","Isporučeno/Završeno"].includes(p.status));
+  const open=Z.filter(z=>["Otvoreno","U tijeku","Čeka klijenta"].includes(z.status));
+  const inwork=U.filter(u=>["Kontaktiran","Kvalificiran","Priprema ponude","Ponuda poslana","Pregovori"].includes(u.status));
+  const low=K.filter(k=>k.sku&&n(k.zaliha)<n(k.minzal));
+  const overdue=open.filter(z=>z.rok&&z.rok<t);
+  const due=U.filter(u=>u.sljedeci&&u.sljedeci<=t&&!["Dobiveno","Izgubljeno"].includes(u.status));
+  const S=(num,lab,go,alert)=>el("button",{class:"stat"+(alert&&parseFloat(num)>0?" alert":""),onclick:()=>go&&setView(go)},el("div",{class:"n"},num),el("div",{class:"l"},lab));
+  const wrap=el("div",{},
+    el("div",{class:"grid"},
+      S(String(U.filter(u=>u.status==="Novo").length),"Novi upiti","upiti"),
+      S(String(inwork.length),"Upiti u radu","upiti"),
+      S(String(won.length),"Dobivene ponude","ponude"),
+      S(String(open.length),"Otvoreni zadaci","zadaci"),
+      S(eur(won.reduce((a,p)=>a+n(p.ukupno),0)),"Vrijednost prihvaćenih ponuda","ponude"),
+      S(eur(won.reduce((a,p)=>a+n(p.dobit),0)),"Bruto dobit iz prihvaćenih","ponude"),
+      S(String(overdue.length),"Zadaci s isteklim rokom","zadaci",1),
+      S(String(low.length),"Artikli za nadopunu","katalog",1)));
+  const sec=(title,items,sh)=>{if(!items.length)return;wrap.append(el("h2",{class:"sec"},title),el("div",{class:"list"},items.map(r=>rowEl(sh,r))))};
+  sec("Za kontaktirati danas ili ranije",due.sort((a,b)=>a.sljedeci>b.sljedeci?1:-1).slice(0,8),"upiti");
+  sec("Zadaci s rokom",overdue.slice(0,8),"zadaci");
+  sec("Ispod minimalne zalihe",low.slice(0,8),"katalog");
+  if(!U.length&&!P.length&&!Z.length&&!K.length)wrap.append(el("div",{class:"empty",style:"margin-top:20px"},"Još nema zapisa. Otvori Upiti i dodaj prvi upit gumbom +."));
+  wrap.append(el("p",{class:"note",style:"margin-top:24px"},usingDb?"Podaci se spremaju u zajedničku bazu i vidljivi su na svakom tvom uređaju.":"Podaci se spremaju samo u ovaj preglednik. Redovito izvozi u Excel."));
+  m.replaceChildren(wrap);
+}
+function rowEl(sh,r){
+  const S=SHEETS[sh],st=r[S.status],a=S.amt(r);
+  return el("button",{class:"row",onclick:()=>openForm(sh,r[S.idk])},
+    el("div",{class:"main"},el("div",{class:"t"},S.title_(r)),el("div",{class:"s"},S.sub(r)||" ")),
+    el("div",{class:"side"},a?el("div",{class:"amt"},a):null,st?el("span",{class:"pill "+pillClass(sh,st)},st):null,(sh==="upiti"&&r.sljedeci)?el("div",{class:"s"},"kontakt "+dmy(r.sljedeci)):null));
+}
+function renderList(m,sh){
+  const S=SHEETS[sh];
+  let rows=recs(sh);
+  const ql=q.trim().toLowerCase();
+  if(ql)rows=rows.filter(r=>Object.values(r).join(" ").toLowerCase().includes(ql));
+  if(statusF)rows=rows.filter(r=>r[S.status]===statusF);
+  rows.sort((a,b)=>String(b[S.idk]).localeCompare(String(a[S.idk]),undefined,{numeric:true}));
+  const search=el("input",{type:"search",id:"q",placeholder:"Pretraži",value:q,"aria-label":"Pretraži",oninput:e=>{q=e.target.value;const pos=e.target.selectionStart;renderList(m,sh);const i=$("#q");i.focus();i.setSelectionRange(pos,pos)}});
+  const sel=el("select",{id:"sf","aria-label":"Filtriraj",onchange:e=>{statusF=e.target.value;renderList(m,sh)}},el("option",{value:""},"Sve"),S.statusOpts.map(o=>el("option",{value:o,selected:o===statusF},o)));
+  m.replaceChildren(el("div",{class:"tools"},search,sel,sh==="upiti"?el("button",{class:"btn small",onclick:openImport},"Uvoz Meta leadova"):null),
+    rows.length?el("div",{class:"list"},rows.map(r=>rowEl(sh,r))):el("div",{class:"empty"},Object.keys(cache[sh]).length?"Nema rezultata za ovaj filter.":"Još nema zapisa. Dodaj prvi gumbom +."));
+}
+
+/* ---------- form sheet ---------- */
+function nextId(sh){const S=SHEETS[sh];let mx=0;for(const k of Object.keys(cache[sh])){const m=/(\d+)$/.exec(k);if(m)mx=Math.max(mx,+m[1])}return S.prefix+"-"+String(mx+1).padStart(4,"0")}
+const phoneFor=r=>{const a=cache.kupci[r.kupacid]||cache.upiti[r.ref]||cache.kupci[r.ref];return a&&a.telefon||""};
+const addDays=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const r2=v=>Math.round(v*100)/100;
+const lineTotal=it=>n(it.kol)*n(it.cijena);
+const VRSTA={"Parket":"Parket","Laminat":"Laminat","Vinil SPC":"Vinil SPC","LVT":"LVT","Linoleum":"Linoleum","Ljepilo":"Kemija","Lak/ulje":"Kemija","Temeljni premaz":"Kemija","Brusenje/lakiranje":"Restauracija","Ugradnja":"Ugradnja","Restauracija":"Restauracija","Kombinirano":"Kombinirano"};
+const SERVICES=["Ugradnja parketa","Ugradnja laminata","Ugradnja vinila","Brušenje parketa","Lakiranje / uljenje parketa","Restauracija parketa","Demontaža starog poda","Izravnavanje podloge","Ugradnja lajsni","Izlazak i mjerenje"];
+function offerText(rec,items){
+  const L=["Ponuda "+(rec.id||"")+(rec.kupac?" za "+rec.kupac:"")];
+  items.forEach(i=>{if(i.naziv)L.push("- "+i.naziv+": "+n(i.kol)+" "+(i.jed||"")+" x "+n(i.cijena).toFixed(2)+" € = "+lineTotal(i).toFixed(2)+" €")});
+  if(n(rec.dostava))L.push("- Dostava: "+n(rec.dostava).toFixed(2)+" €");
+  if(rec.ukupno!==""&&rec.ukupno!=null)L.push("Ukupno: "+n(rec.ukupno).toFixed(2)+" €");
+  if(rec.rok)L.push("Ponuda vrijedi do "+dmy(rec.rok)+".");
+  return L.join("\n");
+}
+function openPicker(onPick){
+  const layer=$("#layer2");const close=()=>layer.replaceChildren();
+  const list=el("div",{class:"list"}),s=el("input",{type:"search",id:"pk_q",placeholder:"Traži artikl ili SKU","aria-label":"Traži artikl"});
+  const draw=()=>{const ql=s.value.trim().toLowerCase();
+    const rows=recs("katalog").filter(k=>k.sku&&(!ql||Object.values(k).join(" ").toLowerCase().includes(ql)));
+    list.replaceChildren(...(rows.length?rows.map(k=>el("button",{type:"button",class:"row",onclick:()=>{onPick(k);close()}},el("div",{class:"main"},el("div",{class:"t"},k.naziv||k.sku),el("div",{class:"s"},[k.sku,k.brend,"zaliha "+(k.zaliha===""||k.zaliha==null?"?":k.zaliha)+" "+(k.jed||"")].filter(Boolean).join(" · "))),el("div",{class:"side"},el("div",{class:"amt"},k.prodajna!==""&&k.prodajna!=null?eur(k.prodajna):"bez cijene")))):[el("div",{class:"empty"},Object.keys(cache.katalog).length?"Nema rezultata.":"Katalog je prazan. Prvo dodaj artikle u kartici Katalog.")]))};
+  s.addEventListener("input",draw);draw();
+  layer.replaceChildren(el("div",{class:"scrim",style:"z-index:50",onclick:e=>{if(e.target===e.currentTarget)close()}},el("div",{class:"sheet",role:"dialog","aria-label":"Odaberi artikl iz kataloga"},el("div",{class:"hd"},el("h3",{},"Artikl iz kataloga"),el("button",{type:"button",class:"btn small",onclick:close},"Zatvori")),el("div",{style:"padding:4px 16px 16px;display:grid;gap:10px;overflow-y:auto"},s,list))));
+}
+function openForm(sh,id,prefill){
+  const S=SHEETS[sh],isNew=!id,rec=isNew?{}:Object.assign({},cache[sh][id]);
+  if(isNew){for(const f of S.fields){if(f.def==="today")rec[f.k]=today();else if(f.def)rec[f.k]=f.def}if(S.prefix)rec[S.idk]=nextId(sh);if(prefill)Object.assign(rec,prefill)}
+  const form=el("form",{novalidate:true,onsubmit:e=>e.preventDefault()});
+  const inputs={};
+  let items=Array.isArray(rec.stavke)?rec.stavke.map(x=>Object.assign({},x)):[];
+  const collect=()=>{const o={};for(const f of S.fields){if(f.t==="calc"||f.t==="items")continue;let v=inputs[f.k].value.trim();if(f.t==="number")v=v===""?"":parseFloat(v.replace(",","."));o[f.k]=v}if(sh==="ponude")o.stavke=items.filter(i=>i.naziv||i.sku).map(i=>({t:i.t,sku:i.sku||"",naziv:i.naziv||"",jed:i.jed||"",kol:n(i.kol),cijena:n(i.cijena),nabavna:n(i.nabavna)}));return o};
+  const readCalc=()=>{const c=calcAll(sh,collect());for(const f of S.fields)if(f.t==="calc"){const v=c[f.k];inputs[f.k].value=(v===""||v==null)?"":(f.pct?v.toFixed(1)+" %":(+v).toFixed(2))}};
+  for(const f of S.fields){
+    if(f.t==="items"){form.append(el("div",{class:"full",id:"items_wrap"}));continue}
+    let inp;const val=rec[f.k]??"";
+    if(f.t==="select"){inp=el("select",{id:"f_"+f.k},el("option",{value:""},"—"),f.o.map(o=>el("option",{value:o,selected:o===val},o)))}
+    else if(f.t==="area"){inp=el("textarea",{id:"f_"+f.k});inp.value=val}
+    else{const type={number:"number",date:"date",tel:"tel",email:"email",url:"url"}[f.t]||"text";inp=el("input",{id:"f_"+f.k,type,inputmode:f.t==="number"?"decimal":null,step:f.t==="number"?"any":null,readonly:(f.t==="id"||f.t==="calc")||(f.k===S.idk&&!isNew)});inp.value=val}
+    if(f.t!=="calc")inp.addEventListener("input",()=>{readCalc();if(sh==="ponude")updOffer()});
+    inputs[f.k]=inp;
+    form.append(el("div",{class:f.full?"full":""},el("label",{for:"f_"+f.k},f.l),inp));
+  }
+  /* --- offer line items (ponude) --- */
+  let updOffer=()=>{},offerLink=null;
+  if(sh==="ponude"){
+    const wrap=form.querySelector("#items_wrap");
+    const syncTotals=()=>{
+      const k=items.filter(i=>i.t==="k"),u=items.filter(i=>i.t==="u");
+      if(k.length){inputs.materijal.value=r2(k.reduce((a,i)=>a+lineTotal(i),0));inputs.nabavna.value=r2(k.reduce((a,i)=>a+n(i.kol)*n(i.nabavna),0))}
+      if(u.length)inputs.usluga.value=r2(u.reduce((a,i)=>a+lineTotal(i),0));
+      inputs.materijal.readOnly=!!k.length;inputs.usluga.readOnly=!!u.length;
+      readCalc();updOffer();drawSum();
+    };
+    const sumEl=el("div",{class:"note",style:"text-align:right"});
+    const rowsBox=el("div",{style:"display:grid;gap:8px"});
+    const dl=el("datalist",{id:"svc_list"},SERVICES.map(s=>el("option",{value:s})));
+    const drawSum=()=>{sumEl.textContent=items.length?("Stavke: "+items.length+" · Materijal "+eur(items.filter(i=>i.t==="k").reduce((a,i)=>a+lineTotal(i),0))+" · Usluge "+eur(items.filter(i=>i.t==="u").reduce((a,i)=>a+lineTotal(i),0))):"Dodaj artikle iz kataloga i radove. Zbrojevi se upisuju u iznose ispod.";};
+    const drawItems=()=>{
+      rowsBox.replaceChildren(...items.map((it,i)=>{
+        const tot=el("span",{class:"amt"},eur(lineTotal(it)));
+        const upd=()=>{tot.textContent=eur(lineTotal(it));syncTotals()};
+        const name=it.t==="k"?el("div",{class:"t",style:"grid-column:1/-1"},(it.naziv||it.sku),el("span",{class:"s"},"  "+it.sku)):el("input",{id:"it"+i+"_n",list:"svc_list",placeholder:"Rad / usluga","aria-label":"Naziv rada",value:it.naziv||"",style:"grid-column:1/-1",oninput:e=>{it.naziv=e.target.value;syncTotals()}});
+        const q=el("input",{id:"it"+i+"_q",type:"number",inputmode:"decimal",step:"any","aria-label":"Količina",value:it.kol,oninput:e=>{it.kol=e.target.value;upd()}});
+        const p=el("input",{id:"it"+i+"_p",type:"number",inputmode:"decimal",step:"any","aria-label":"Cijena po jedinici €",value:it.cijena,oninput:e=>{it.cijena=e.target.value;upd()}});
+        return el("div",{class:"item"},name,
+          el("div",{},el("label",{for:"it"+i+"_q"},"Količina"+(it.jed?" ("+it.jed+")":"")),q),
+          el("div",{},el("label",{for:"it"+i+"_p"},"Cijena €"),p),
+          el("div",{class:"itot"},tot,el("button",{type:"button",class:"btn small danger","aria-label":"Ukloni stavku",onclick:()=>{items.splice(i,1);drawItems();syncTotals()}},"Ukloni")));
+      }));
+      drawSum();
+    };
+    const addK=el("button",{type:"button",class:"btn small",onclick:()=>openPicker(k=>{const ex=items.find(i=>i.t==="k"&&i.sku===k.sku);if(ex)ex.kol=n(ex.kol)+1;else items.push({t:"k",sku:k.sku,naziv:k.naziv||k.sku,jed:k.jed||"",kol:1,cijena:n(k.prodajna),nabavna:n(k.nabavna)});drawItems();syncTotals()})},"+ Artikl iz kataloga");
+    const addU=el("button",{type:"button",class:"btn small",onclick:()=>{items.push({t:"u",sku:"",naziv:"",jed:"m²",kol:1,cijena:0,nabavna:0});drawItems();syncTotals()}},"+ Rad / usluga");
+    wrap.append(el("h2",{class:"sec",style:"margin:8px 0"},"Stavke ponude"),dl,rowsBox,el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"},addK,addU),sumEl);
+    drawItems();
+    updOffer=()=>{if(!offerLink)return;const c=calcAll("ponude",Object.assign({},rec,collect()));offerLink.href="https://wa.me/"+waNum(phoneFor(c))+"?text="+encodeURIComponent(offerText(c,items))};
+    setTimeout(()=>{if(items.length)syncTotals()},0);
+  }
+  readCalc();
+  /* --- WhatsApp panel (upiti, kupci) --- */
+  if(S.wa){
+    const nameIn=inputs[S.wa],telIn=inputs.telefon;
+    const tsel=el("select",{id:"wa_t","aria-label":"Predložak poruke"},WA_T.map((t,i)=>el("option",{value:i},t.l)));
+    const msg=el("textarea",{id:"wa_m"});
+    const link=el("a",{class:"btn primary",target:"_blank",rel:"noopener",style:"display:block;text-align:center;text-decoration:none"},"Otvori WhatsApp");
+    const note=el("div",{class:"note"});
+    const fill=()=>{msg.value=WA_T[+tsel.value].t.replace("{ime}",(nameIn.value.trim().split(/\s+/)[0])||"")};
+    const upd=()=>{const num=waNum(telIn.value);link.href=num?("https://wa.me/"+num+"?text="+encodeURIComponent(msg.value)):"#";link.style.opacity=num?1:.5;link.setAttribute("aria-disabled",num?"false":"true");note.textContent=num?("Broj: +"+num):"Upiši telefon da bi otvorio WhatsApp."};
+    link.addEventListener("click",e=>{if(!waNum(telIn.value))e.preventDefault()});
+    let edited=false;
+    tsel.addEventListener("change",()=>{edited=false;fill();upd()});
+    msg.addEventListener("input",()=>{edited=true;upd()});
+    telIn.addEventListener("input",upd);
+    nameIn.addEventListener("input",()=>{if(!edited){fill();upd()}});
+    fill();upd();
+    form.append(el("div",{class:"full wa"},el("h2",{class:"sec",style:"margin:8px 0"},"WhatsApp"),el("div",{style:"display:grid;gap:8px"},tsel,msg,link,note)));
+  }
+  const close=()=>{$("#layer").replaceChildren();$("#layer2").replaceChildren()};
+  /* --- save --- */
+  const persist=async()=>{
+    const o=collect();
+    if(S.idk==="sku"&&!o.sku){toast("Upiši SKU");inputs.sku.focus();return null}
+    if(sh==="katalog"&&isNew&&cache.katalog[o.sku]){toast("SKU već postoji");return null}
+    const out=Object.assign({},rec,o);
+    for(const f of S.fields)if(f.t==="calc")delete out[f.k];
+    return (await saveRec(sh,out))?out:null;
+  };
+  /* --- workflow panels --- */
+  const flow=[];
+  if(sh==="upiti"){
+    const linked=recs("ponude").filter(p=>p.ref===rec.id&&!isNew);
+    const mk=el("button",{type:"button",class:"btn primary",onclick:async()=>{
+      const s=await persist();if(!s)return;
+      if(["Novo","Kontaktiran","Kvalificiran"].includes(s.status)){s.status="Priprema ponude";await saveRec("upiti",s)}
+      close();openForm("ponude",null,{ref:s.id,kupac:s.ime,grad:s.grad,vrsta:VRSTA[s.interes]||"Drugo",opis:s.m2?("Površina: "+s.m2+" m²"):""});
+    }},"Napravi ponudu iz upita");
+    flow.push(el("h2",{class:"sec",style:"margin:8px 0"},"Dalje"),mk,...linked.map(p=>el("button",{type:"button",class:"btn",onclick:()=>{close();openForm("ponude",p.id)}},"Otvori ponudu "+p.id+(p.status?" ("+p.status+")":""))));
+  }
+  if(sh==="ponude"){
+    const kid=()=>rec.kupacid||(cache.kupci[rec.ref]?rec.ref:"");
+    const hasK=!isNew&&kid()&&cache.kupci[kid()];
+    const addClient=el("button",{type:"button",class:"btn",onclick:async()=>{
+      if(hasK){close();openForm("kupci",kid());return}
+      if(!inputs.kupac.value.trim()){toast("Upiši ime kupca");inputs.kupac.focus();return}
+      const s=await persist();if(!s)return;
+      const up=cache.upiti[s.ref]||{};const cid=nextId("kupci");
+      const k={id:cid,naziv:up.ime||s.kupac,tip:up.tip||"",kontakt:"",telefon:up.telefon||"",email:up.email||"",adresa:"",grad:up.grad||s.grad||"",oib:"",pref:"",zadnja:"",prodaja:"",napomene:up.id?("Iz upita "+up.id):("Iz ponude "+s.id)};
+      if(!(await saveRec("kupci",k)))return;
+      s.kupacid=cid;if(!(await saveRec("ponude",s)))return;
+      close();openForm("ponude",s.id);toast("Kupac dodan: "+cid);
+    }},hasK?("Otvori kupca "+kid()):"Dodaj klijenta u Kupce");
+    const addTask=el("button",{type:"button",class:"btn",onclick:async()=>{
+      const s=await persist();if(!s)return;
+      close();openForm("zadaci",null,{ref:s.kupacid||s.ref||s.id,klijent:s.kupac,zadatak:"Nazvati "+(s.kupac||"klijenta")+" u vezi ponude "+s.id,rok:addDays(3),prio:"Srednji"});
+    }},"Napravi zadatak");
+    offerLink=el("a",{class:"btn",target:"_blank",rel:"noopener",style:"display:block;text-align:center;text-decoration:none"},"Pošalji ponudu na WhatsApp");
+    updOffer();
+    flow.push(el("h2",{class:"sec",style:"margin:8px 0"},"Dalje"),addClient,addTask,offerLink,el("div",{class:"note"},"Ako klijent nema broj u upitu ili kupcima, WhatsApp će ponuditi odabir kontakta."));
+  }
+  if(flow.length)form.append(el("div",{class:"full",style:"display:grid;gap:8px"},flow));
+  let armed=false;
+  const delBtn=isNew?null:el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi brisanje";return}await delRec(sh,id);close();toast("Obrisano")}},"Obriši");
+  const ft=el("div",{class:"ft"},delBtn,el("button",{type:"button",class:"btn",onclick:close},"Odustani"),el("button",{type:"button",class:"btn primary",onclick:async()=>{if(await persist()){close();toast("Spremljeno")}}},"Spremi"));
+  $("#layer").replaceChildren(el("div",{class:"scrim",onclick:e=>{if(e.target===e.currentTarget)close()}},
+    el("div",{class:"sheet",role:"dialog","aria-label":isNew?S.one:S.title_(rec)},el("div",{class:"hd"},el("h3",{},isNew?S.one:S.title_(calcAll(sh,rec))),el("button",{type:"button",class:"btn small","aria-label":"Zatvori",onclick:close},"Zatvori")),form,ft)));
+  if(isNew&&!prefill){const ff=S.fields.find(f=>f.t!=="id"&&f.t!=="calc"&&f.t!=="items"&&f.t!=="date"&&f.t!=="select");if(ff)inputs[ff.k].focus()}
+}
+
+/* ---------- XLSX writer (stored zip, no dependencies) ---------- */
+//XLSX-BEGIN
+const crcT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+  for(const[name,str]of files){
+    const nb=enc.encode(name),data=enc.encode(str),crc=crc32(data);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,data);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+data.length;
+  }
+  const cl=cen.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0]);
+  const all=[...parts,...cen,end],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out;
+}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
+const colL=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function sheetXml(rows){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="'+(rows[0]||[]).length+'" width="22" customWidth="1"/></cols><sheetData>';
+  rows.forEach((r,ri)=>{x+='<row r="'+(ri+1)+'">';r.forEach((v,ci)=>{const ref=colL(ci)+(ri+1),st=ri===0?' s="1"':'';
+    if(v===""||v==null)return;
+    if(typeof v==="number"&&isFinite(v))x+='<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';
+    else x+='<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});x+='</row>'});
+  return x+'</sheetData></worksheet>';
+}
+function buildXlsx(sheets){ // sheets: [[name, rows[][]]]
+  const files=[["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'],
+   ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xe(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'],
+   ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ["xl/styles.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+  sheets.forEach((s,i)=>files.push(["xl/worksheets/sheet"+(i+1)+".xml",sheetXml(s[1])]));
+  return zipStore(files);
+}
+//XLSX-END
+function sheetRows(sh){
+  const S=SHEETS[sh],cols=S.fields;
+  const rows=[cols.map(f=>f.l)];
+  recs(sh).sort((a,b)=>String(a[S.idk]).localeCompare(String(b[S.idk]),undefined,{numeric:true})).forEach(r=>rows.push(cols.map(f=>{const v=r[f.k];if(Array.isArray(v))return v.map(i=>i.naziv+" x "+i.kol+" "+(i.jed||"")+" @ "+i.cijena).join("; ");if(f.pct&&typeof v==="number")return Math.round(v*10)/10;return v==null?"":v})));
+  return rows;
+}
+async function exportXlsx(){
+  const dl=await claude.use("downloads").catch(()=>null);
+  if(!dl){toast("Izvoz nije dostupan u ovom pregledniku");return}
+  const data=buildXlsx(["upiti","kupci","ponude","zadaci","katalog"].map(s=>[SHEETS[s].title,sheetRows(s)]));
+  try{await dl.save({filename:"Still-house_CRM_"+today()+".xlsx",data});toast("Excel datoteka spremljena")}
+  catch(e){if(e&&e.code!=="declined")toast("Izvoz nije uspio: "+(e.message||e.code))}
+}
+
+/* ---------- boot ---------- */
+$("#fab").addEventListener("click",()=>openForm(view));
+$("#expBtn").addEventListener("click",exportXlsx);
+render();
+initStore();
+</script>
+
+</body></html>
