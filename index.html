@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Still House CRM</title>
-<meta name="description" content="Still House CRM: upiti, kupci, ponude, objekti, financije, skladište, zadaci i katalog.">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Still-house CRM</title>
+<meta name="description" content="Still-house CRM 3.0: što treba napraviti danas, upiti, ponude, objekti i naplata.">
 <meta name="theme-color" content="#396ca4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,9 +96,61 @@ h2.sec{font:600 13px var(--font-body);letter-spacing:.07em;text-transform:upperc
 @media (max-width:420px){.sheet form{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:no-preference){.scrim{animation:f .15s}@keyframes f{from{opacity:0}}}
 </style>
+<style>
+/* ---- 3.0: veliki gumbi, kartice pažnje, više polja ---- */
+:root{--accent:#2e5f96;--accent-soft:#e1eaf4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#8fb4e6;--accent-soft:#223249}}
+:root[data-theme="dark"]{--accent:#8fb4e6;--accent-soft:#223249}
+nav.tabs .in{overflow:visible}
+nav.tabs button{flex:1 1 0;min-width:0}
+.bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bigs.full{grid-column:1/-1}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:10px 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;font:600 16px/1.2 var(--font-body);text-align:center;text-decoration:none;min-width:0}
+.big small{font:400 12px var(--font-body);color:var(--muted)}
+.big.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.big.primary small{color:inherit;opacity:.85}
+.big:active,.btn.act:active{transform:scale(.98)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi .n{font:600 24px/1.15 var(--font-head);font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.alert .n{color:var(--bad)}
+h2.big-sec{font-size:15px;color:var(--fg);letter-spacing:.02em;text-transform:none;margin-top:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:grid;gap:10px;min-width:0}
+.card.warn{border-left:4px solid var(--warn)}
+.card.bad{border-left:4px solid var(--bad)}
+.card .main{min-width:0}
+.card .t{font-weight:600;overflow-wrap:anywhere}
+.card .s{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.act{min-height:46px;padding:10px 16px;font-weight:600;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--fg);flex:1 1 auto}
+.btn.act.primary{color:var(--accent-fg)}
+.btn.linkish{width:100%;margin-top:10px;min-height:44px;background:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:52px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:600;font-size:16px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+details.more{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+details.more summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:46px;display:flex;align-items:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--muted)}
+details.more[open] summary::after{content:"−"}
+details.more .fgrid{padding:0 14px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+details.more .fgrid .full{grid-column:1/-1}
+.menuitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:60px}
+.menuitem .main{flex:1;min-width:0}
+.menuitem .t{font-weight:600}
+.menuitem .s{font-size:13px;color:var(--muted)}
+.menuitem .chev{font-size:24px;color:var(--muted)}
+.sheet input,.sheet select{min-height:48px;font-size:16px}
+.sheet .ft .btn{min-height:52px;font-size:16px}
+@media (max-width:420px){details.more .fgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
 
 <div id="app">
-  <header class="top"><img src="icon-192.png" width="38" height="38" alt="Still-House" style="border-radius:9px;flex:none"><h1><span class="brand">Still-House</span><span id="ttl">Pregled</span></h1><button class="btn small" id="expBtn">Excel</button><button class="btn small" id="backupBtn">Backup</button><button class="btn small" id="restoreBtn">Uvoz</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></header>
+  <header class="top"><img src="icon-192.png" width="38" height="38" alt="Still-House" style="border-radius:9px;flex:none"><h1><span class="brand">Still-House</span><span id="ttl">Danas</span></h1><input id="restoreFile" type="file" accept="application/json,.json" hidden></header>
   <main id="main" tabindex="-1"></main>
 </div>
 <button class="fab" id="fab" aria-label="Dodaj novi zapis" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -107,48 +159,82 @@ h2.sec{font:600 13px var(--font-body);letter-spacing:.07em;text-transform:upperc
 
 <script>
 "use strict";
-/* ---------- Schema (mirrors the Excel workbook) ---------- */
+/* ---------- Schema ---------- */
+/* q = prikazano pri stvaranju i uređivanju, e = samo pri uređivanju, ostalo ide u "Više polja". Ključevi polja su isti kao u verziji 2.0. */
 const O={
  klijent:["Privatni","Obrt/tvrtka","Majstor","Arhitekt/dizajner","Investitor","Upravitelj apartmana"],
  izvor:["Google","Facebook","Instagram","WhatsApp","Preporuka","Njuškalo","Partner","Telefon","Drugo"],
- interes:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Podne obloge - ostalo","Ljepilo","Lak/ulje","Temeljni premaz","Brusenje/lakiranje","Ugradnja","Restauracija","Kombinirano"],
+ interes:["Parket","Laminat","Vinil SPC","LVT","Linoleum","WPC deck","WPC ograda","Podne obloge - ostalo","Ljepilo","Lak/ulje","Temeljni premaz","Brusenje/lakiranje","Ugradnja","Restauracija","Kombinirano"],
  uStatus:["Novo","Kontaktiran","Kvalificiran","Priprema ponude","Ponuda poslana","Pregovori","Dobiveno","Izgubljeno","Odgođeno"],
  kontakt:["Telefon","WhatsApp","E-mail"],
- vrsta:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Kemija","Ugradnja","Restauracija","Kombinirano","Drugo"],
+ vrsta:["Parket","Laminat","Vinil SPC","LVT","Linoleum","WPC deck","WPC ograda","Kemija","Ugradnja","Restauracija","Kombinirano","Drugo"],
  pStatus:["U pripremi","Poslano","Čeka odgovor","Pregovori","Prihvaćeno","Izgubljeno","Otkazano","Isporučeno/Završeno"],
  prio:["Nizak","Srednji","Visok","Hitan"],
  zStatus:["Otvoreno","U tijeku","Čeka klijenta","Završeno","Otkazano"],
- kat:["Parket","Laminat","Vinil SPC","LVT","Linoleum","Ljepilo","Temeljni premaz","Lak","Ulje","Kit/masa za fuge","Sredstvo za čišćenje","Podložni materijal","Profil/letvica","Alat","Ostalo"],
+ oStatus:["Dogovoreno","Materijal naručen","U tijeku","Čeka klijenta","Završeno","Predano","Otkazano"],
+ kat:["Parket","Laminat","Vinil SPC","LVT","Linoleum","WPC","Ljepilo","Temeljni premaz","Lak","Ulje","Kit/masa za fuge","Sredstvo za čišćenje","Podložni materijal","Profil/letvica","Alat","Ostalo"],
  jed:["kom","kg","l","ml","m²","m","komplet"]
 };
+const SVC=[{n:"Ugradnja parketa",j:"m²"},{n:"Ugradnja laminata",j:"m²"},{n:"Ugradnja vinila",j:"m²"},{n:"Ugradnja WPC decka",j:"m²"},{n:"Ugradnja WPC ograde",j:"m"},{n:"Brušenje parketa",j:"m²"},{n:"Lakiranje / uljenje parketa",j:"m²"},{n:"Restauracija parketa",j:"m²"},{n:"Niveliranje poda laserom",j:"m²"},{n:"Izravnavanje podloge",j:"m²"},{n:"Demontaža starog poda",j:"m²"},{n:"Ugradnja lajsni",j:"m"},{n:"Izlazak i mjerenje",j:"kom"}];
 const F=(k,l,t,x)=>Object.assign({k,l,t:t||"text"},x||{});
 const SHEETS={
- upiti:{title:"Upiti",one:"Novi upit",prefix:"L",idk:"id",
-  fields:[F("id","ID upita","id"),F("datum","Datum upita","date",{def:"today"}),F("ime","Ime i prezime / tvrtka","text",{full:1}),F("telefon","Telefon","tel"),F("email","E-mail","email"),F("grad","Grad / područje"),F("tip","Tip klijenta","select",{o:O.klijent}),F("izvor","Izvor upita","select",{o:O.izvor}),F("interes","Interes","select",{o:O.interes}),F("m2","Površina m²","number"),F("budzet","Okvirni budžet €","number"),F("status","Status","select",{o:O.uStatus,def:"Novo"}),F("sljedeci","Sljedeći kontakt","date"),F("osoba","Odgovorna osoba"),F("kampanja","Kampanja / oglas (Meta)"),F("leadid","Meta lead ID"),F("biljeske","Bilješke","area",{full:1})],
-  wa:"ime",title_:r=>r.ime||"(bez imena)",sub:r=>[r.interes,r.grad,r.telefon].filter(Boolean).join(" · "),status:"status",amt:r=>r.budzet?eur(r.budzet):"",statusOpts:O.uStatus},
- kupci:{title:"Kupci",one:"Novi kupac",prefix:"C",idk:"id",
-  fields:[F("id","ID kupca","id"),F("naziv","Naziv / ime","text",{full:1}),F("tip","Tip klijenta","select",{o:O.klijent}),F("kontakt","Kontakt osoba"),F("telefon","Telefon","tel"),F("email","E-mail","email"),F("adresa","Adresa","text",{full:1}),F("grad","Grad"),F("oib","OIB (samo ako je potreban)"),F("pref","Preferirani kontakt","select",{o:O.kontakt}),F("zadnja","Datum zadnje kupnje","date"),F("prodaja","Ukupna prodaja €","number"),F("napomene","Napomene","area",{full:1})],
-  wa:"naziv",title_:r=>r.naziv||"(bez naziva)",sub:r=>[r.grad,r.telefon].filter(Boolean).join(" · "),status:"tip",amt:r=>r.prodaja?eur(r.prodaja):"",statusOpts:O.klijent},
+ upiti:{title:"Upiti",one:"Novi upit",prefix:"L",idk:"id",wa:"ime",
+  fields:[F("id","ID upita","id"),F("ime","Ime i prezime / tvrtka","text",{q:1,full:1}),F("telefon","Telefon","tel",{q:1}),F("interes","Što trebaju","select",{o:O.interes,q:1}),
+   F("status","Status","select",{o:O.uStatus,def:"Novo",e:1}),F("sljedeci","Sljedeći kontakt","date",{e:1,chips:1}),
+   F("datum","Datum upita","date",{def:"today"}),F("email","E-mail","email"),F("grad","Grad / područje"),F("m2","Površina m²","number"),F("budzet","Okvirni budžet €","number"),F("tip","Tip klijenta","select",{o:O.klijent}),F("izvor","Izvor upita","select",{o:O.izvor}),F("osoba","Odgovorna osoba"),F("kampanja","Kampanja / oglas (Meta)"),F("leadid","Meta lead ID"),F("biljeske","Bilješke","area",{full:1})],
+  title_:r=>r.ime||r.telefon||"(bez imena)",sub:r=>[r.interes,r.grad,r.telefon].filter(Boolean).join(" · "),status:"status",amt:r=>r.budzet?eur(r.budzet):"",statusOpts:O.uStatus,
+  active:r=>!["Dobiveno","Izgubljeno"].includes(r.status),req:o=>(o.ime||o.telefon)?null:"Upiši ime ili telefon"},
+ kupci:{title:"Kupci",one:"Novi kupac",prefix:"C",idk:"id",wa:"naziv",
+  fields:[F("id","ID kupca","id"),F("naziv","Ime / naziv","text",{q:1,full:1}),F("telefon","Telefon","tel",{q:1}),
+   F("email","E-mail","email"),F("adresa","Adresa","text",{full:1}),F("grad","Grad"),F("tip","Tip klijenta","select",{o:O.klijent}),F("kontakt","Kontakt osoba"),F("oib","OIB (samo ako je potreban)"),F("pref","Preferirani kontakt","select",{o:O.kontakt}),F("zadnja","Datum zadnje kupnje","date"),F("prodaja","Ukupna prodaja €","number"),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.naziv||"(bez naziva)",sub:r=>[r.grad,r.telefon].filter(Boolean).join(" · "),status:"tip",amt:r=>r.prodaja?eur(r.prodaja):"",statusOpts:O.klijent,
+  req:o=>o.naziv?null:"Upiši ime kupca"},
  ponude:{title:"Ponude",one:"Nova ponuda",prefix:"P",idk:"id",
-  fields:[F("id","ID ponude","id"),F("datum","Datum","date",{def:"today"}),F("ref","ID upita / kupca"),F("kupacid","ID kupca"),F("kupac","Kupac","text",{full:1}),F("grad","Grad"),F("vrsta","Vrsta","select",{o:O.vrsta}),F("opis","Opis","area",{full:1}),F("stavke","Stavke","items"),F("materijal","Iznos materijala €","number"),F("usluga","Iznos usluge €","number"),F("dostava","Dostava €","number"),F("ukupno","Ukupno €","calc",{f:r=>(r.materijal===""&&r.usluga===""&&r.dostava==="")?"":n(r.materijal)+n(r.usluga)+n(r.dostava)}),F("nabavna","Nabavna vrijednost €","number"),F("dobit","Bruto dobit €","calc",{f:r=>(r.ukupno===""||r.nabavna===""||r.ukupno==null||r.nabavna==null)?"":r.ukupno-r.nabavna}),F("marza","Marža %","calc",{f:r=>r.ukupno?(r.dobit/r.ukupno*100):0,pct:1}),F("status","Status","select",{o:O.pStatus,def:"U pripremi"}),F("rok","Rok valjanosti","date"),F("realizacija","Datum realizacije","date"),F("napomene","Napomene","area",{full:1})],
-  title_:r=>r.kupac||"(bez kupca)",sub:r=>[r.id,r.vrsta,r.grad].filter(Boolean).join(" · "),status:"status",amt:r=>r.ukupno!==""&&r.ukupno!=null?eur(r.ukupno):"",statusOpts:O.pStatus},
+  fields:[F("id","ID ponude","id"),F("ref","ID upita","hidden"),F("kupacid","ID kupca","hidden"),
+   F("kupac","Kupac","text",{q:1,full:1,ph:"Upiši ime ili odaberi postojećeg"}),F("stavke","Stavke","items",{q:1}),
+   F("ukupno","Ukupno €","calc",{q:1,f:r=>(r.materijal===""&&r.usluga===""&&r.dostava==="")?"":n(r.materijal)+n(r.usluga)+n(r.dostava)}),
+   F("status","Status","select",{o:O.pStatus,def:"U pripremi",e:1}),
+   F("datum","Datum","date",{def:"today"}),F("telefon","Telefon kupca","tel"),F("grad","Grad"),F("vrsta","Vrsta","select",{o:O.vrsta}),F("opis","Opis","area",{full:1}),
+   F("materijal","Iznos materijala €","number"),F("usluga","Iznos usluge €","number"),F("dostava","Dostava €","number"),F("nabavna","Nabavna vrijednost €","number"),
+   F("dobit","Bruto dobit €","calc",{f:r=>(r.ukupno===""||r.nabavna===""||r.ukupno==null||r.nabavna==null)?"":r.ukupno-r.nabavna}),
+   F("marza","Marža %","calc",{f:r=>r.ukupno?(r.dobit/r.ukupno*100):0,pct:1}),
+   F("rok","Rok valjanosti","date"),F("poslano","Datum slanja","date"),F("realizacija","Datum realizacije","date"),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.kupac||"(bez kupca)",sub:r=>[r.id,r.vrsta,r.grad].filter(Boolean).join(" · "),status:"status",amt:r=>r.ukupno!==""&&r.ukupno!=null?eur(r.ukupno):"",statusOpts:O.pStatus,
+  active:r=>["U pripremi","Poslano","Čeka odgovor","Pregovori"].includes(r.status),req:o=>o.kupac?null:"Upiši kupca"},
  zadaci:{title:"Zadaci",one:"Novi zadatak",prefix:"T",idk:"id",
-  fields:[F("id","ID zadatka","id"),F("unos","Datum unosa","date",{def:"today"}),F("rok","Rok","date"),F("ref","ID kupca/upita"),F("klijent","Klijent"),F("zadatak","Zadatak","area",{full:1}),F("prio","Prioritet","select",{o:O.prio,def:"Srednji"}),F("status","Status","select",{o:O.zStatus,def:"Otvoreno"}),F("osoba","Odgovorna osoba"),F("rezultat","Rezultat / bilješka","area",{full:1})],
-  title_:r=>r.zadatak||"(bez opisa)",sub:r=>[r.klijent,r.rok?("rok "+dmy(r.rok)):""].filter(Boolean).join(" · "),status:"status",amt:r=>"",statusOpts:O.zStatus},
+  fields:[F("id","ID zadatka","id"),F("ref","ID kupca/upita","hidden"),F("zadatak","Što treba napraviti","area",{q:1,full:1}),F("rok","Rok","date",{q:1,chips:1}),
+   F("status","Status","select",{o:O.zStatus,def:"Otvoreno",e:1}),
+   F("klijent","Klijent"),F("prio","Prioritet","select",{o:O.prio,def:"Srednji"}),F("unos","Datum unosa","date",{def:"today"}),F("osoba","Odgovorna osoba"),F("rezultat","Rezultat / bilješka","area",{full:1})],
+  title_:r=>r.zadatak||"(bez opisa)",sub:r=>[r.klijent,r.rok?("rok "+dmy(r.rok)):""].filter(Boolean).join(" · "),status:"status",amt:r=>"",statusOpts:O.zStatus,
+  active:r=>["Otvoreno","U tijeku","Čeka klijenta"].includes(r.status),req:o=>o.zadatak?null:"Upiši zadatak"},
  projekti:{title:"Objekti",one:"Novi objekt",prefix:"O",idk:"id",
-  fields:[F("id","ID objekta","id"),F("datum","Datum otvaranja","date",{def:"today"}),F("klijent","Klijent","text",{full:1}),F("telefon","Telefon","tel"),F("adresa","Adresa objekta","text",{full:1}),F("grad","Grad"),F("vrsta","Vrsta radova","select",{o:O.vrsta}),F("m2","Površina m²","number"),F("ponuda","ID ponude"),F("vrijednost","Ugovorena vrijednost €","number"),F("avans","Primljeni avans €","number"),F("status","Status","select",{o:["Dogovoreno","Materijal naručen","U tijeku","Čeka klijenta","Završeno","Predano","Otkazano"],def:"Dogovoreno"}),F("pocetak","Početak radova","date"),F("rok","Planirani završetak","date"),F("zavrsetak","Stvarni završetak","date"),F("trosak","Stvarni trošak €","number"),F("napomene","Napomene","area",{full:1})],
-  title_:r=>r.klijent||r.id,sub:r=>[r.id,r.grad,r.m2?r.m2+" m²":""].filter(Boolean).join(" · "),status:"status",amt:r=>r.vrijednost?eur(r.vrijednost):"",statusOpts:["Dogovoreno","Materijal naručen","U tijeku","Čeka klijenta","Završeno","Predano","Otkazano"]},
- financije:{title:"Financije",one:"Novi financijski zapis",prefix:"F",idk:"id",
-  fields:[F("id","ID zapisa","id"),F("datum","Datum","date",{def:"today"}),F("vrsta","Vrsta","select",{o:["Prihod","Rashod"],def:"Prihod"}),F("kategorija","Kategorija","select",{o:["Materijal","Radovi","Dostava","Alat/oprema","Gorivo","Marketing","Najam/skladište","Telefon/internet","Ostalo"]}),F("opis","Opis","text",{full:1}),F("iznos","Iznos €","number"),F("nacin","Način plaćanja","select",{o:["Transakcijski račun","Gotovina","Kartica","Ostalo"]}),F("projekt","ID objekta"),F("klijent","Klijent"),F("placeno","Status","select",{o:["Plaćeno","Čeka naplatu","Djelomično plaćeno"],def:"Plaćeno"}),F("napomene","Napomene","area",{full:1})],
-  title_:r=>r.opis||r.kategorija||r.id,sub:r=>[r.datum,r.kategorija,r.vrsta].filter(Boolean).join(" · "),status:"placeno",amt:r=>r.iznos?eur(r.iznos):"",statusOpts:["Plaćeno","Čeka naplatu","Djelomično plaćeno"]},
- skladiste:{title:"Skladište",one:"Novo skladišno kretanje",prefix:"S",idk:"id",
-  fields:[F("id","ID kretanja","id"),F("datum","Datum","date",{def:"today"}),F("sku","SKU artikla","text",{req:1}),F("smjer","Kretanje","select",{o:["Ulaz","Izlaz"],def:"Ulaz"}),F("kolicina","Količina","number"),F("projekt","ID objekta"),F("napomena","Napomena","area",{full:1})],
-  title_:r=>r.sku||r.id,sub:r=>[r.datum,r.smjer,r.kolicina].filter(Boolean).join(" · "),status:"smjer",amt:r=>"",statusOpts:["Ulaz","Izlaz"]},
+  fields:[F("id","ID objekta","id"),F("kupacid","ID kupca","hidden"),F("ponuda","ID ponude","hidden"),
+   F("klijent","Klijent","text",{q:1,full:1}),F("adresa","Adresa objekta","text",{q:1,full:1}),F("vrijednost","Ugovorena vrijednost €","number",{q:1}),
+   F("placeno","Plaćeno €","calc",{f:r=>objPaid(r),e:1}),F("preostalo","Preostalo €","calc",{f:r=>objDue(r),e:1}),
+   F("status","Status","select",{o:O.oStatus,def:"Dogovoreno",e:1}),
+   F("datum","Datum otvaranja","date",{def:"today"}),F("telefon","Telefon","tel"),F("grad","Grad"),F("vrsta","Vrsta radova","select",{o:O.vrsta}),F("m2","Površina m²","number"),F("avans","Avans upisan ručno (stari unos) €","number"),F("pocetak","Početak radova","date"),F("rok","Planirani završetak","date"),F("zavrsetak","Stvarni završetak","date"),F("trosak","Stvarni trošak €","number"),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.klijent||r.id,sub:r=>[r.adresa||r.grad,r.m2?r.m2+" m²":""].filter(Boolean).join(" · "),status:"status",amt:r=>r.vrijednost?eur(r.vrijednost):"",statusOpts:O.oStatus,
+  active:r=>!["Predano","Otkazano"].includes(r.status),req:o=>o.klijent?null:"Upiši klijenta"},
+ financije:{title:"Financije",one:"Prihod ili rashod",prefix:"F",idk:"id",
+  fields:[F("id","ID zapisa","id"),F("vrsta","Vrsta","seg",{o:["Prihod","Rashod"],def:"Prihod",q:1}),F("iznos","Iznos €","number",{q:1}),F("opis","Opis","text",{q:1,full:1,ph:"Npr. uplata, materijal, gorivo"}),
+   F("projekt","Objekt","ref",{q:1,src:"projekti",lab:r=>r.id+" · "+(r.klijent||"")}),F("placeno","Status","select",{o:["Plaćeno","Čeka naplatu","Djelomično plaćeno"],def:"Plaćeno",e:1}),
+   F("datum","Datum","date",{def:"today"}),F("kategorija","Kategorija","select",{o:["Materijal","Radovi","Dostava","Alat/oprema","Gorivo","Marketing","Najam/skladište","Telefon/internet","Ostalo"]}),F("nacin","Način plaćanja","select",{o:["Transakcijski račun","Gotovina","Kartica","Ostalo"]}),F("klijent","Klijent"),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.opis||r.kategorija||r.id,sub:r=>[dmy(r.datum),r.vrsta,r.klijent].filter(Boolean).join(" · "),status:"placeno",amt:r=>r.iznos?((r.vrsta==="Rashod"?"− ":"+ ")+eur(r.iznos)):"",statusOpts:["Plaćeno","Čeka naplatu","Djelomično plaćeno"],
+  active:()=>true,req:o=>n(o.iznos)>0?null:"Upiši iznos"},
+ skladiste:{title:"Skladište",one:"Ulaz ili izlaz robe",prefix:"S",idk:"id",
+  fields:[F("id","ID kretanja","id"),F("smjer","Kretanje","seg",{o:["Ulaz","Izlaz"],def:"Ulaz",q:1}),F("sku","Artikl","ref",{q:1,src:"katalog",lab:r=>r.sku+" · "+(r.naziv||"")}),F("kolicina","Količina","number",{q:1}),F("projekt","Objekt","ref",{q:1,src:"projekti",lab:r=>r.id+" · "+(r.klijent||"")}),
+   F("datum","Datum","date",{def:"today"}),F("napomena","Napomena","area",{full:1})],
+  title_:r=>r.sku||r.id,sub:r=>[dmy(r.datum),r.smjer,r.kolicina].filter(Boolean).join(" · "),status:"smjer",amt:r=>"",statusOpts:["Ulaz","Izlaz"],active:()=>true},
  katalog:{title:"Katalog",one:"Novi artikl",prefix:"",idk:"sku",
-  fields:[F("sku","SKU","text",{req:1}),F("brend","Brend"),F("naziv","Naziv proizvoda","text",{full:1}),F("kat","Kategorija","select",{o:O.kat}),F("jed","Jedinica","select",{o:O.jed}),F("nabavna","Nabavna cijena €","number"),F("prodajna","Prodajna cijena €","number"),F("marza","Marža %","calc",{f:r=>r.prodajna?((r.prodajna-r.nabavna)/r.prodajna*100):0,pct:1}),F("zaliha","Zaliha","number"),F("minzal","Minimalna zaliha","number"),F("dobavljac","Dobavljač"),F("rokisp","Rok isporuke"),F("tds","TDS link","url",{full:1}),F("sds","SDS link","url",{full:1}),F("napomene","Napomene","area",{full:1})],
-  title_:r=>r.naziv||r.sku,sub:r=>[r.sku,r.brend,r.kat].filter(Boolean).join(" · "),status:"kat",amt:r=>r.prodajna?eur(r.prodajna):"",statusOpts:O.kat}
+  fields:[F("sku","SKU / šifra","text",{q:1}),F("naziv","Naziv proizvoda","text",{q:1,full:1}),F("nabavna","Nabavna cijena €","number",{q:1}),F("prodajna","Prodajna cijena €","number",{q:1}),F("jed","Jedinica","select",{o:O.jed,q:1}),
+   F("zaliha","Zaliha","number",{e:1}),F("marza","Marža %","calc",{f:r=>r.prodajna?((r.prodajna-r.nabavna)/r.prodajna*100):0,pct:1}),
+   F("brend","Brend"),F("kat","Kategorija","select",{o:O.kat}),F("minzal","Minimalna zaliha","number"),F("dobavljac","Dobavljač"),F("rokisp","Rok isporuke"),F("tds","TDS link","url",{full:1}),F("sds","SDS link","url",{full:1}),F("napomene","Napomene","area",{full:1})],
+  title_:r=>r.naziv||r.sku,sub:r=>[r.sku,r.brend,r.kat].filter(Boolean).join(" · "),status:"kat",amt:r=>r.prodajna?eur(r.prodajna):"",statusOpts:O.kat,
+  active:()=>true,req:o=>o.sku?null:"Upiši SKU"}
 };
-const TABS=[["pregled","Pregled",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],["upiti","Upiti",'<path d="M4 5h16v11H9l-5 4z"/>'],["ponude","Ponude",'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'],["projekti","Objekti",'<path d="M3 7h18v13H3zM7 7V4h10v3M7 12h10"/>'],["financije","Financije",'<path d="M3 6h18v13H3zM3 10h18M7 15h4"/>'],["skladiste","Skladište",'<path d="M3 8l9-5 9 5v12H3zM3 8l9 5 9-5M12 13v7"/>'],["zadaci","Zadaci",'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],["kupci","Kupci",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],["katalog","Katalog",'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>']];
+const PRIMARY=["pregled","upiti","ponude","projekti","vise"];
+const TABS=[["pregled","Danas",'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],["upiti","Upiti",'<path d="M4 5h16v11H9l-5 4z"/>'],["ponude","Ponude",'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'],["projekti","Objekti",'<path d="M3 7h18v13H3zM7 7V4h10v3M7 12h10"/>'],["vise","Više",'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+const MORE_VIEWS=[["financije","Financije","prihodi i rashodi"],["zadaci","Zadaci","sve zadaće"],["kupci","Kupci","popis klijenata"],["katalog","Katalog","artikli i cijene"],["skladiste","Skladište","ulazi i izlazi robe"]];
 
 /* ---------- WhatsApp ---------- */
 const WA_T=[
@@ -220,6 +306,7 @@ function openImport(){
       el("div",{style:"padding:4px 16px 12px;display:grid;gap:10px;overflow-y:auto"},info,file,ta),el("div",{class:"ft"},go))));
 }
 
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const n=v=>(v===""||v==null||isNaN(+v))?0:+v;
@@ -231,90 +318,19 @@ function toast(t){const e=el("div",{class:"toast",role:"status"},t);document.bod
 function pillClass(sheet,v){const g=["Dobiveno","Prihvaćeno","Isporučeno/Završeno","Završeno"],b=["Izgubljeno","Otkazano","Hitan"],w=["Čeka klijenta","Odgođeno","Pregovori","Visok","Čeka odgovor"];return g.includes(v)?"good":b.includes(v)?"bad":w.includes(v)?"warn":""}
 function calcAll(sh,r){const out=Object.assign({},r);for(const f of SHEETS[sh].fields)if(f.t==="calc")out[f.k]=f.f(out);return out}
 
-/* ---------- storage: local-only, with backup/import ---------- */
-const cache={upiti:{},kupci:{},ponude:{},zadaci:{},projekti:{},financije:{},skladiste:{},katalog:{}};
-const LS=k=>"stillhouse_crm_"+k;
-let usingDb=false;
-function lsLoad(){for(const sh in cache){try{const raw=localStorage.getItem(LS(sh));cache[sh]=raw?JSON.parse(raw):{}}catch(e){cache[sh]={}}}}
-function lsSave(sh){try{localStorage.setItem(LS(sh),JSON.stringify(cache[sh]));localStorage.setItem(LS("updated"),new Date().toISOString());return true}catch(e){toast("Nema dovoljno prostora za spremanje. Izradi sigurnosnu kopiju.");return false}}
-async function saveRec(sh,rec){const id=rec[SHEETS[sh].idk];const old=cache[sh][id];cache[sh][id]=rec;if(!lsSave(sh)){if(old)cache[sh][id]=old;else delete cache[sh][id];return false}render();return true}
-async function delRec(sh,id){const old=cache[sh][id];if(sh==="skladiste"&&old){const product=cache.katalog[old.sku];if(product){const delta=old.smjer==="Ulaz"?-n(old.kolicina):n(old.kolicina);const next=n(product.zaliha)+delta;if(next<0){toast("Nije moguće poništiti kretanje zalihe");return}if(!(await saveRec("katalog",Object.assign({},product,{zaliha:next}))))return}}delete cache[sh][id];if(!lsSave(sh)){cache[sh][id]=old;return}render()}
-async function initStore(){lsLoad();render()}
-function backupJson(){const payload={app:"Still House CRM",version:2,created_at:new Date().toISOString(),data:cache};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Sigurnosna kopija preuzeta")}
-function importBackup(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const source=data.data||data;if(!source||typeof source!=="object")throw Error("Neispravna datoteka");if(!confirm("Uvoz će zamijeniti postojeće podatke u CRM-u. Nastaviti?"))return;for(const sh of Object.keys(cache)){cache[sh]=source[sh]&&typeof source[sh]==="object"?source[sh]:{};lsSave(sh)}render();toast("Podaci su vraćeni iz sigurnosne kopije")}catch(e){toast("Uvoz nije uspio: "+e.message)}};reader.readAsText(file)}
-/* ---------- views ---------- */
-let view="pregled",q="",statusF="";
-function setView(v){view=v;q="";statusF="";render();$("#main").scrollTop=0}
-function renderTabs(){const t=$("#tabs");t.replaceChildren(...TABS.map(([k,l,svg])=>{const b=el("button",{"aria-current":String(view===k),onclick:()=>setView(k)});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';b.append(l);return b}))}
-function recs(sh){return Object.values(cache[sh]).map(r=>calcAll(sh,r))}
-function render(){
-  renderTabs();
-  const m=$("#main");
-  $("#ttl").textContent=view==="pregled"?"Pregled":SHEETS[view].title;
-  $("#fab").hidden=view==="pregled";
-  $("#expBtn").hidden=false;
-  if(view==="pregled")return renderDash(m);
-  renderList(m,view);
-}
-function renderDash(m){
-  const U=recs("upiti"),P=recs("ponude"),Z=recs("zadaci"),K=recs("katalog"),O=recs("projekti"),FINS=recs("financije"),t=today(),month=t.slice(0,7);
-  const monthIn=FINS.filter(x=>x.vrsta==="Prihod"&&String(x.datum||"").startsWith(month)&&x.placeno==="Plaćeno").reduce((a,x)=>a+n(x.iznos),0);
-  const monthOut=FINS.filter(x=>x.vrsta==="Rashod"&&String(x.datum||"").startsWith(month)&&x.placeno==="Plaćeno").reduce((a,x)=>a+n(x.iznos),0);
-  const receivable=FINS.filter(x=>x.vrsta==="Prihod"&&x.placeno!=="Plaćeno").reduce((a,x)=>a+n(x.iznos),0);
-  const won=P.filter(p=>["Prihvaćeno","Isporučeno/Završeno"].includes(p.status));
-  const open=Z.filter(z=>["Otvoreno","U tijeku","Čeka klijenta"].includes(z.status));
-  const inwork=U.filter(u=>["Kontaktiran","Kvalificiran","Priprema ponude","Ponuda poslana","Pregovori"].includes(u.status));
-  const low=K.filter(k=>k.sku&&n(k.zaliha)<n(k.minzal));
-  const overdue=open.filter(z=>z.rok&&z.rok<t);
-  const due=U.filter(u=>u.sljedeci&&u.sljedeci<=t&&!["Dobiveno","Izgubljeno"].includes(u.status));
-  const S=(num,lab,go,alert)=>el("button",{class:"stat"+(alert&&parseFloat(num)>0?" alert":""),onclick:()=>go&&setView(go)},el("div",{class:"n"},num),el("div",{class:"l"},lab));
-  const wrap=el("div",{},
-    el("div",{class:"grid"},
-      S(String(U.filter(u=>u.status==="Novo").length),"Novi upiti","upiti"),
-      S(String(inwork.length),"Upiti u radu","upiti"),
-      S(String(won.length),"Dobivene ponude","ponude"),
-      S(String(open.length),"Otvoreni zadaci","zadaci"),
-      S(eur(won.reduce((a,p)=>a+n(p.ukupno),0)),"Vrijednost prihvaćenih ponuda","ponude"),
-      S(eur(won.reduce((a,p)=>a+n(p.dobit),0)),"Bruto dobit iz prihvaćenih","ponude"),
-      S(String(overdue.length),"Zadaci s isteklim rokom","zadaci",1),
-      S(String(low.length),"Artikli za nadopunu","katalog",1),
-      S(eur(monthIn),"Naplaćeni prihodi ovaj mjesec","financije"),S(eur(monthOut),"Plaćeni rashodi ovaj mjesec","financije"),S(eur(monthIn-monthOut),"Novčani rezultat mjeseca","financije"),S(eur(receivable),"Potraživanja","financije"),S(String(O.filter(x=>!["Predano","Otkazano"].includes(x.status)).length),"Aktivni objekti","projekti")));
-  const sec=(title,items,sh)=>{if(!items.length)return;wrap.append(el("h2",{class:"sec"},title),el("div",{class:"list"},items.map(r=>rowEl(sh,r))))};
-  sec("Za kontaktirati danas ili ranije",due.sort((a,b)=>a.sljedeci>b.sljedeci?1:-1).slice(0,8),"upiti");
-  sec("Zadaci s rokom",overdue.slice(0,8),"zadaci");
-  sec("Ispod minimalne zalihe",low.slice(0,8),"katalog");
-  sec("Aktivni objekti",O.filter(x=>!["Predano","Otkazano"].includes(x.status)).slice(0,6),"projekti");
-  if(!U.length&&!P.length&&!Z.length&&!K.length)wrap.append(el("div",{class:"empty",style:"margin-top:20px"},"Još nema zapisa. Otvori Upiti i dodaj prvi upit gumbom +."));
-  wrap.append(el("p",{class:"note",style:"margin-top:24px"},"Lokalna pohrana na ovom uređaju i u ovom pregledniku. Zadnja promjena: "+(localStorage.getItem(LS("updated"))||"još nema zapisa")+". Redovito izrađuj sigurnosnu kopiju JSON."));
-  m.replaceChildren(wrap);
-}
-function rowEl(sh,r){
-  const S=SHEETS[sh],st=r[S.status],a=S.amt(r);
-  return el("button",{class:"row",onclick:()=>openForm(sh,r[S.idk])},
-    el("div",{class:"main"},el("div",{class:"t"},S.title_(r)),el("div",{class:"s"},S.sub(r)||" ")),
-    el("div",{class:"side"},a?el("div",{class:"amt"},a):null,st?el("span",{class:"pill "+pillClass(sh,st)},st):null,(sh==="upiti"&&r.sljedeci)?el("div",{class:"s"},"kontakt "+dmy(r.sljedeci)):null));
-}
-function renderList(m,sh){
-  const S=SHEETS[sh];
-  let rows=recs(sh);
-  const ql=q.trim().toLowerCase();
-  if(ql)rows=rows.filter(r=>Object.values(r).join(" ").toLowerCase().includes(ql));
-  if(statusF)rows=rows.filter(r=>r[S.status]===statusF);
-  rows.sort((a,b)=>String(b[S.idk]).localeCompare(String(a[S.idk]),undefined,{numeric:true}));
-  const search=el("input",{type:"search",id:"q",placeholder:"Pretraži",value:q,"aria-label":"Pretraži",oninput:e=>{q=e.target.value;const pos=e.target.selectionStart;renderList(m,sh);const i=$("#q");i.focus();i.setSelectionRange(pos,pos)}});
-  const sel=el("select",{id:"sf","aria-label":"Filtriraj",onchange:e=>{statusF=e.target.value;renderList(m,sh)}},el("option",{value:""},"Sve"),S.statusOpts.map(o=>el("option",{value:o,selected:o===statusF},o)));
-  m.replaceChildren(el("div",{class:"tools"},search,sel,sh==="upiti"?el("button",{class:"btn small",onclick:openImport},"Uvoz Meta leadova"):null),
-    rows.length?el("div",{class:"list"},rows.map(r=>rowEl(sh,r))):el("div",{class:"empty"},Object.keys(cache[sh]).length?"Nema rezultata za ovaj filter.":"Još nema zapisa. Dodaj prvi gumbom +."));
-}
 
-/* ---------- form sheet ---------- */
-function nextId(sh){const S=SHEETS[sh];let mx=0;for(const k of Object.keys(cache[sh])){const m=/(\d+)$/.exec(k);if(m)mx=Math.max(mx,+m[1])}return S.prefix+"-"+String(mx+1).padStart(4,"0")}
-const phoneFor=r=>{const a=cache.kupci[r.kupacid]||cache.upiti[r.ref]||cache.kupci[r.ref];return a&&a.telefon||""};
+
+/* ---------- domain helpers (client / offer / object links) ---------- */
+const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+const daysSince=iso=>{if(!iso)return 0;const a=new Date(iso+"T00:00:00"),b=new Date(today()+"T00:00:00");return Math.floor((b-a)/864e5)};
 const addDays=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const r2=v=>Math.round(v*100)/100;
 const lineTotal=it=>n(it.kol)*n(it.cijena);
-const VRSTA={"Parket":"Parket","Laminat":"Laminat","Vinil SPC":"Vinil SPC","LVT":"LVT","Linoleum":"Linoleum","Ljepilo":"Kemija","Lak/ulje":"Kemija","Temeljni premaz":"Kemija","Brusenje/lakiranje":"Restauracija","Ugradnja":"Ugradnja","Restauracija":"Restauracija","Kombinirano":"Kombinirano"};
-const SERVICES=["Ugradnja parketa","Ugradnja laminata","Ugradnja vinila","Brušenje parketa","Lakiranje / uljenje parketa","Restauracija parketa","Demontaža starog poda","Izravnavanje podloge","Ugradnja lajsni","Izlazak i mjerenje"];
+function paidFor(id){return Object.values(cache.financije).filter(x=>x.vrsta==="Prihod"&&x.projekt===id&&x.placeno==="Plaćeno").reduce((a,x)=>a+n(x.iznos),0)}
+function objPaid(o){return r2(n(o.avans)+paidFor(o.id))}
+function objDue(o){return r2(Math.max(0,n(o.vrijednost)-objPaid(o)))}
+const phoneFor=r=>r.telefon||(cache.kupci[r.kupacid]||{}).telefon||(cache.upiti[r.ref]||{}).telefon||(cache.kupci[r.ref]||{}).telefon||"";
+const VRSTA={"Parket":"Parket","Laminat":"Laminat","Vinil SPC":"Vinil SPC","LVT":"LVT","Linoleum":"Linoleum","WPC deck":"WPC deck","WPC ograda":"WPC ograda","Ljepilo":"Kemija","Lak/ulje":"Kemija","Temeljni premaz":"Kemija","Brusenje/lakiranje":"Restauracija","Ugradnja":"Ugradnja","Restauracija":"Restauracija","Kombinirano":"Kombinirano"};
 function offerText(rec,items){
   const L=["Ponuda "+(rec.id||"")+(rec.kupac?" za "+rec.kupac:"")];
   items.forEach(i=>{if(i.naziv)L.push("- "+i.naziv+": "+n(i.kol)+" "+(i.jed||"")+" x "+n(i.cijena).toFixed(2)+" € = "+lineTotal(i).toFixed(2)+" €")});
@@ -323,152 +339,367 @@ function offerText(rec,items){
   if(rec.rok)L.push("Ponuda vrijedi do "+dmy(rec.rok)+".");
   return L.join("\n");
 }
-function openPicker(onPick){
+const firstName=s=>String(s||"").trim().split(/\s+/)[0]||"";
+const svcPrices=()=>{try{return JSON.parse(localStorage.getItem(LS("svcprices"))||"{}")}catch(e){return{}}};
+function rememberPrices(items){try{const m=svcPrices();items.filter(i=>i.t==="u"&&i.naziv&&n(i.cijena)>0).forEach(i=>m[i.naziv]=n(i.cijena));localStorage.setItem(LS("svcprices"),JSON.stringify(m))}catch(e){}}
+function ensureKupac(src){
+  const ph=waNum(src.telefon);
+  let k=Object.values(cache.kupci).find(x=>(ph&&waNum(x.telefon)===ph)||norm(x.naziv)===norm(src.naziv));
+  if(k)return k.id;
+  const id=nextId("kupci");
+  cache.kupci[id]={id,naziv:src.naziv,tip:src.tip||"",kontakt:"",telefon:src.telefon||"",email:src.email||"",adresa:"",grad:src.grad||"",oib:"",pref:"",zadnja:"",prodaja:"",napomene:src.napomene||""};
+  lsSave("kupci");return id;
+}
+function guessM2(items,up){if(up&&up.m2)return up.m2;const m=(items||[]).filter(i=>i.t==="u"&&i.jed==="m²").map(i=>n(i.kol));return m.length?Math.max(...m):""}
+function buildProject(p){
+  const up=cache.upiti[p.ref]||{},k=cache.kupci[p.kupacid]||{};
+  const id=nextId("projekti");
+  return{id,kupacid:p.kupacid||"",ponuda:p.id,klijent:p.kupac||k.naziv||"",adresa:k.adresa||"",vrijednost:p.ukupno===""||p.ukupno==null?"":p.ukupno,status:"Dogovoreno",datum:today(),telefon:phoneFor(p)||k.telefon||up.telefon||"",grad:p.grad||k.grad||up.grad||"",vrsta:p.vrsta||"",m2:guessM2(p.stavke,up),avans:"",pocetak:"",rok:"",zavrsetak:"",trosak:"",napomene:p.opis||""};
+}
+const stripCalc=(sh,r)=>{const o=Object.assign({},r);for(const f of SHEETS[sh].fields)if(f.t==="calc")delete o[f.k];return o};
+async function acceptOffer(p){
+  const full=calcAll("ponude",Object.assign({},cache.ponude[p.id]||p,{status:"Prihvaćeno"}));
+  if(!(await saveRec("ponude",stripCalc("ponude",full))))return null;
+  p=full;
+  const up=cache.upiti[p.ref];if(up&&up.status!=="Dobiveno")await saveRec("upiti",Object.assign({},up,{status:"Dobiveno"}));
+  let o=Object.values(cache.projekti).find(x=>x.ponuda===p.id);
+  if(!o){o=buildProject(p);if(!(await saveRec("projekti",o)))return null;toast("Objekt otvoren: "+o.id)}
+  return o;
+}
+async function patchRec(sh,id,patch){const r=cache[sh][id];return r?saveRec(sh,Object.assign({},r,patch)):false}
+const NEXT_STEP={"Dogovoreno":["U tijeku","Počni radove",{pocetak:"today"}],"Materijal naručen":["U tijeku","Počni radove",{pocetak:"today"}],"Čeka klijenta":["U tijeku","Nastavi radove",{}],"U tijeku":["Završeno","Radovi gotovi",{zavrsetak:"today"}],"Završeno":["Predano","Predano klijentu",{}]};
+async function advanceProject(o){const s=NEXT_STEP[o.status];if(!s)return false;const patch={status:s[0]};for(const[k,v]of Object.entries(s[2]))if(!o[k])patch[k]=v==="today"?today():v;return patchRec("projekti",o.id,patch)}
+function markUpitContacted(u){if(u&&u.status==="Novo")patchRec("upiti",u.id,{status:"Kontaktiran",sljedeci:addDays(3)})}
+
+/* ---------- storage: local-only, with backup/import ---------- */
+const cache={upiti:{},kupci:{},ponude:{},zadaci:{},projekti:{},financije:{},skladiste:{},katalog:{}};
+const LS=k=>"stillhouse_crm_"+k;
+function lsLoad(){for(const sh in cache){try{const raw=localStorage.getItem(LS(sh));cache[sh]=raw?JSON.parse(raw):{}}catch(e){cache[sh]={}}}}
+function lsSave(sh){try{localStorage.setItem(LS(sh),JSON.stringify(cache[sh]));localStorage.setItem(LS("updated"),new Date().toISOString());return true}catch(e){toast("Nema dovoljno prostora za spremanje. Izradi sigurnosnu kopiju.");return false}}
+async function saveRec(sh,rec){const id=rec[SHEETS[sh].idk];const old=cache[sh][id];cache[sh][id]=rec;if(!lsSave(sh)){if(old)cache[sh][id]=old;else delete cache[sh][id];return false}render();return true}
+async function delRec(sh,id){const old=cache[sh][id];if(sh==="skladiste"&&old){const product=cache.katalog[old.sku];if(product){const delta=old.smjer==="Ulaz"?-n(old.kolicina):n(old.kolicina);const next=n(product.zaliha)+delta;if(next<0){toast("Nije moguće poništiti kretanje zalihe");return}if(!(await saveRec("katalog",Object.assign({},product,{zaliha:next}))))return}}delete cache[sh][id];if(!lsSave(sh)){cache[sh][id]=old;return}render()}
+function initStore(){lsLoad();render()}
+function lastBackup(){try{return localStorage.getItem(LS("lastbackup"))||""}catch(e){return""}}
+function backupJson(){
+  const payload={app:"Still House CRM",version:3,created_at:new Date().toISOString(),data:cache};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  try{localStorage.setItem(LS("lastbackup"),today())}catch(e){}
+  toast("Sigurnosna kopija preuzeta");render();
+}
+function importBackup(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const source=data.data||data;if(!source||typeof source!=="object")throw Error("Neispravna datoteka");if(!confirm("Uvoz će zamijeniti postojeće podatke u CRM-u. Nastaviti?"))return;for(const sh of Object.keys(cache)){cache[sh]=source[sh]&&typeof source[sh]==="object"?source[sh]:{};lsSave(sh)}render();toast("Podaci su vraćeni iz sigurnosne kopije")}catch(e){toast("Uvoz nije uspio: "+e.message)}};reader.readAsText(file)}
+
+/* ---------- views ---------- */
+let view="pregled",q="",statusF="",showAll=false;
+function setView(v){view=v;q="";statusF="";showAll=false;render();$("#main").scrollTop=0}
+function renderTabs(){const cur=PRIMARY.includes(view)?view:"vise";$("#tabs").replaceChildren(...TABS.map(([k,l,svg])=>{const b=el("button",{"aria-current":String(cur===k),onclick:()=>setView(k)});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';b.append(l);return b}))}
+function recs(sh){return Object.values(cache[sh]).map(r=>calcAll(sh,r))}
+function render(){
+  renderTabs();
+  const m=$("#main");
+  $("#ttl").textContent=view==="pregled"?"Danas":view==="vise"?"Više":SHEETS[view].title;
+  const noFab=view==="pregled"||view==="vise";
+  $("#fab").hidden=noFab;
+  if(!noFab)$("#fab").setAttribute("aria-label",SHEETS[view].one);
+  if(view==="pregled")return renderDash(m);
+  if(view==="vise")return renderMore(m);
+  renderList(m,view);
+}
+function rowEl(sh,r){
+  const S=SHEETS[sh],st=r[S.status],a=S.amt(r);
+  let sub=S.sub(r)||" ";
+  if(sh==="projekti"&&n(r.vrijednost)>0)sub=(sub.trim()?sub+" · ":"")+"preostalo "+eur(objDue(r));
+  return el("button",{class:"row",onclick:()=>openForm(sh,r[S.idk])},
+    el("div",{class:"main"},el("div",{class:"t"},S.title_(r)),el("div",{class:"s"},sub)),
+    el("div",{class:"side"},a?el("div",{class:"amt"},a):null,st?el("span",{class:"pill "+pillClass(sh,st)},st):null,(sh==="upiti"&&r.sljedeci)?el("div",{class:"s"},"kontakt "+dmy(r.sljedeci)):null));
+}
+function renderList(m,sh){
+  const S=SHEETS[sh];
+  let rows=recs(sh);
+  const ql=q.trim().toLowerCase();
+  const total=rows.length;
+  if(ql)rows=rows.filter(r=>Object.values(r).join(" ").toLowerCase().includes(ql));
+  else if(statusF)rows=rows.filter(r=>r[S.status]===statusF);
+  else if(!showAll)rows=rows.filter(r=>S.active(r));
+  const hidden=total-rows.length;
+  if(sh==="zadaci")rows.sort((a,b)=>(a.rok||"9999").localeCompare(b.rok||"9999"));
+  else rows.sort((a,b)=>String(b[S.idk]).localeCompare(String(a[S.idk]),undefined,{numeric:true}));
+  const search=el("input",{type:"search",id:"q",placeholder:"Pretraži",value:q,"aria-label":"Pretraži",oninput:e=>{q=e.target.value;const pos=e.target.selectionStart;renderList(m,sh);const i=$("#q");i.focus();i.setSelectionRange(pos,pos)}});
+  const sel=el("select",{id:"sf","aria-label":"Filtriraj po statusu",onchange:e=>{statusF=e.target.value;renderList(m,sh)}},el("option",{value:""},"Svi statusi"),S.statusOpts.map(o=>el("option",{value:o,selected:o===statusF},o)));
+  const items=[el("div",{class:"tools"},search,sel)];
+  items.push(rows.length?el("div",{class:"list"},rows.map(r=>rowEl(sh,r))):el("div",{class:"empty"},total?"Nema aktivnih zapisa.":"Još nema zapisa. Dodaj prvi gumbom +."));
+  if(!ql&&!statusF&&(hidden>0||showAll))items.push(el("button",{class:"btn linkish",onclick:()=>{showAll=!showAll;renderList(m,sh)}},showAll?"Prikaži samo aktivne":"Prikaži i završene ("+hidden+")"));
+  m.replaceChildren(...items);
+}
+function renderMore(m){
+  const lb=lastBackup();
+  const go=([k,t,s])=>el("button",{class:"menuitem",onclick:()=>setView(k)},el("div",{class:"main"},el("div",{class:"t"},t),el("div",{class:"s"},s)),el("span",{class:"chev","aria-hidden":"true"},"›"));
+  m.replaceChildren(
+    el("h2",{class:"sec",style:"margin-top:4px"},"Evidencije"),el("div",{class:"list"},MORE_VIEWS.map(go)),
+    el("h2",{class:"sec"},"Podaci"),
+    el("div",{class:"bigs"},
+      el("button",{class:"big primary",onclick:backupJson},el("span",{},"Sigurnosna kopija"),el("small",{},lb?"zadnja: "+dmy(lb):"još nije napravljena")),
+      el("button",{class:"big",onclick:exportXlsx},el("span",{},"Izvoz u Excel"),el("small",{},"svi popisi u jednoj datoteci")),
+      el("button",{class:"big",onclick:()=>$("#restoreFile").click()},el("span",{},"Vrati iz kopije"),el("small",{},"JSON datoteka")),
+      el("button",{class:"big",onclick:openImport},el("span",{},"Meta leadovi"),el("small",{},"uvoz CSV-a"))),
+    el("p",{class:"note",style:"margin-top:20px"},"Still-house CRM 3.0 · podaci su samo na ovom uređaju i u ovom pregledniku. Zadnja promjena: "+(localStorage.getItem(LS("updated"))||"još nema zapisa")+"."));
+}
+
+/* ---------- Danas ---------- */
+function card(title,sub,tone,...btns){
+  return el("div",{class:"card "+(tone||"")},el("div",{class:"main"},el("div",{class:"t"},title),el("div",{class:"s"},sub||" ")),el("div",{class:"btns"},btns));
+}
+const CBTN=(label,fn,cls)=>el("button",{type:"button",class:"btn act "+(cls||""),onclick:fn},label);
+function waBtn(label,getPhone,getText,after,cls){
+  const a=el("a",{class:"btn act "+(cls||""),target:"_blank",rel:"noopener",href:"#"},label);
+  a.addEventListener("click",e=>{const num=waNum(getPhone());const txt=getText();a.href="https://wa.me/"+num+"?text="+encodeURIComponent(txt);if(!num)toast("Nema telefona. Odaberi kontakt u WhatsAppu.");if(after)after()});
+  return a;
+}
+function renderDash(m){
+  const t=today(),month=t.slice(0,7);
+  const U=recs("upiti"),P=recs("ponude"),Z=recs("zadaci"),K=recs("katalog"),PR=recs("projekti"),FI=recs("financije");
+  const sum=f=>FI.filter(f).reduce((a,x)=>a+n(x.iznos),0);
+  const inM=sum(x=>x.vrsta==="Prihod"&&x.placeno==="Plaćeno"&&String(x.datum||"").startsWith(month));
+  const outM=sum(x=>x.vrsta==="Rashod"&&x.placeno==="Plaćeno"&&String(x.datum||"").startsWith(month));
+  const dueObjs=PR.filter(o=>["Završeno","Predano"].includes(o.status)&&objDue(o)>0);
+  const dueFin=FI.filter(x=>x.vrsta==="Prihod"&&x.placeno!=="Plaćeno"&&!x.projekt);
+  const dueTotal=dueObjs.reduce((a,o)=>a+objDue(o),0)+dueFin.reduce((a,x)=>a+n(x.iznos),0);
+  const active=PR.filter(o=>!["Predano","Otkazano"].includes(o.status));
+  const wrap=el("div",{});
+  wrap.append(el("div",{class:"bigs quick"},
+    el("button",{class:"big primary",onclick:()=>openForm("upiti")},el("span",{},"+ Upit")),
+    el("button",{class:"big primary",onclick:()=>openForm("ponude")},el("span",{},"+ Ponuda")),
+    el("button",{class:"big",onclick:()=>openForm("financije")},el("span",{},"+ Prihod / rashod")),
+    el("button",{class:"big",onclick:()=>openForm("zadaci")},el("span",{},"+ Zadatak"))));
+  wrap.append(el("div",{class:"kpis"},
+    el("div",{class:"kpi"},el("div",{class:"l"},"Zarađeno ovaj mjesec"),el("div",{class:"n"},eur(inM-outM)),el("div",{class:"s"},"prihod "+eur(inM)+" · rashod "+eur(outM))),
+    el("div",{class:"kpi"+(dueTotal>0?" alert":"")},el("div",{class:"l"},"Čeka naplatu"),el("div",{class:"n"},eur(dueTotal)),el("div",{class:"s"},(dueObjs.length+dueFin.length)+" "+((dueObjs.length+dueFin.length)===1?"klijent":"klijenata")))));
+  const att=[];
+  const sec=(title,cards)=>{if(!cards.length)return;att.push(el("h2",{class:"sec"},title+" ("+cards.length+")"),el("div",{class:"list"},cards))};
+  /* zadaci */
+  sec("Zadaci za danas",Z.filter(z=>["Otvoreno","U tijeku","Čeka klijenta"].includes(z.status)&&z.rok&&z.rok<=t).sort((a,b)=>a.rok>b.rok?1:-1).map(z=>card(z.zadatak||"(bez opisa)",[z.klijent,z.rok<t?"kasni od "+dmy(z.rok):"danas"].filter(Boolean).join(" · "),z.rok<t?"bad":"",
+    CBTN("Gotovo",()=>patchRec("zadaci",z.id,{status:"Završeno"}).then(()=>toast("Zadatak završen")),"primary"),CBTN("Otvori",()=>openForm("zadaci",z.id)))));
+  /* upiti */
+  const needU=U.filter(u=>u.status==="Novo"||(u.sljedeci&&u.sljedeci<=t&&!["Dobiveno","Izgubljeno"].includes(u.status)));
+  sec("Upiti za odgovoriti",needU.sort((a,b)=>String(a.sljedeci||a.datum).localeCompare(String(b.sljedeci||b.datum))).map(u=>card(u.ime||u.telefon||"(bez imena)",[u.status==="Novo"?"novi upit":"kontakt "+dmy(u.sljedeci),u.interes,u.telefon].filter(Boolean).join(" · "),u.status==="Novo"?"":"warn",
+    waBtn("WhatsApp",()=>u.telefon,()=>WA_T[0].t.replace("{ime}",firstName(u.ime)),()=>markUpitContacted(u),"primary"),
+    CBTN("Ponuda",()=>openForm("ponude",null,{ref:u.id,kupac:u.ime,telefon:u.telefon,grad:u.grad,vrsta:VRSTA[u.interes]||"",opis:u.m2?("Površina: "+u.m2+" m²"):""})),
+    CBTN("Otvori",()=>openForm("upiti",u.id)))));
+  /* ponude bez odgovora */
+  sec("Ponude bez odgovora",P.filter(p=>["Poslano","Čeka odgovor","Pregovori"].includes(p.status)&&daysSince(p.poslano||p.datum)>=3).sort((a,b)=>String(a.poslano||a.datum).localeCompare(String(b.poslano||b.datum))).map(p=>card(p.kupac||"(bez kupca)",[p.id,"prije "+daysSince(p.poslano||p.datum)+" dana",p.ukupno!==""&&p.ukupno!=null?eur(p.ukupno):""].filter(Boolean).join(" · "),"warn",
+    waBtn("WhatsApp",()=>phoneFor(p),()=>WA_T[2].t.replace("{ime}",firstName(p.kupac)),null,"primary"),
+    CBTN("Prihvaćeno",async()=>{const o=await acceptOffer(p);if(o)openForm("projekti",o.id)}),
+    CBTN("Otvori",()=>openForm("ponude",p.id)))));
+  /* naplata */
+  sec("Nisu platili",[...dueObjs.map(o=>card(o.klijent||o.id,"preostalo "+eur(objDue(o))+" od "+eur(o.vrijednost),"bad",
+    CBTN("Naplata",()=>openForm("financije",null,{vrsta:"Prihod",iznos:objDue(o),projekt:o.id,klijent:o.klijent,opis:"Uplata – "+(o.klijent||o.id),kategorija:"Radovi",placeno:"Plaćeno"}),"primary"),
+    waBtn("Podsjeti",()=>o.telefon||phoneFor(o),()=>"Dobar dan "+firstName(o.klijent)+", podsjećam Vas na preostali iznos od "+eur(objDue(o))+" za izvedene radove. Hvala unaprijed!"),
+    CBTN("Otvori",()=>openForm("projekti",o.id)))),
+    ...dueFin.map(x=>card(x.opis||x.klijent||x.id,eur(x.iznos)+(x.klijent?" · "+x.klijent:""),"bad",
+    CBTN("Naplaćeno",()=>patchRec("financije",x.id,{placeno:"Plaćeno"}).then(()=>toast("Označeno kao plaćeno")),"primary"),CBTN("Otvori",()=>openForm("financije",x.id))))]);
+  /* zaliha */
+  sec("Ispod minimalne zalihe",K.filter(k=>k.sku&&n(k.minzal)>0&&n(k.zaliha)<n(k.minzal)).slice(0,6).map(k=>card(k.naziv||k.sku,"zaliha "+n(k.zaliha)+" "+(k.jed||"")+" · minimum "+n(k.minzal),"warn",CBTN("Ulaz robe",()=>openForm("skladiste",null,{smjer:"Ulaz",sku:k.sku}),"primary"),CBTN("Otvori",()=>openForm("katalog",k.sku)))));
+  /* backup podsjetnik */
+  const hasData=Object.values(cache).some(c=>Object.keys(c).length);
+  const lb=lastBackup();
+  if(hasData&&(!lb||daysSince(lb)>=7))att.push(el("h2",{class:"sec"},"Sigurnost podataka"),el("div",{class:"list"},card("Napravi sigurnosnu kopiju",lb?"zadnja prije "+daysSince(lb)+" dana":"još nije napravljena","warn",CBTN("Preuzmi kopiju",backupJson,"primary"))));
+  if(att.length)wrap.append(el("h2",{class:"sec big-sec"},"Treba pažnju"),...att);
+  else wrap.append(el("div",{class:"empty",style:"margin-top:16px"},hasData?"Za danas nema obveza. Sve je riješeno.":"Još nema zapisa. Počni s gumbom + Upit."));
+  /* objekti u radu */
+  if(active.length)wrap.append(el("h2",{class:"sec"},"Objekti u radu ("+active.length+")"),el("div",{class:"list"},active.slice(0,8).map(o=>rowEl("projekti",o))));
+  m.replaceChildren(wrap);
+}
+
+
+/* ---------- form sheet ---------- */
+function nextId(sh){const S=SHEETS[sh];let mx=0;for(const k of Object.keys(cache[sh])){const m=/(\d+)$/.exec(k);if(m)mx=Math.max(mx,+m[1])}return S.prefix+"-"+String(mx+1).padStart(4,"0")}
+function openCatalogPicker(onPick){
   const layer=$("#layer2");const close=()=>layer.replaceChildren();
   const list=el("div",{class:"list"}),s=el("input",{type:"search",id:"pk_q",placeholder:"Traži artikl ili SKU","aria-label":"Traži artikl"});
   const draw=()=>{const ql=s.value.trim().toLowerCase();
     const rows=recs("katalog").filter(k=>k.sku&&(!ql||Object.values(k).join(" ").toLowerCase().includes(ql)));
-    list.replaceChildren(...(rows.length?rows.map(k=>el("button",{type:"button",class:"row",onclick:()=>{onPick(k);close()}},el("div",{class:"main"},el("div",{class:"t"},k.naziv||k.sku),el("div",{class:"s"},[k.sku,k.brend,"zaliha "+(k.zaliha===""||k.zaliha==null?"?":k.zaliha)+" "+(k.jed||"")].filter(Boolean).join(" · "))),el("div",{class:"side"},el("div",{class:"amt"},k.prodajna!==""&&k.prodajna!=null?eur(k.prodajna):"bez cijene")))):[el("div",{class:"empty"},Object.keys(cache.katalog).length?"Nema rezultata.":"Katalog je prazan. Prvo dodaj artikle u kartici Katalog.")]))};
+    list.replaceChildren(...(rows.length?rows.map(k=>el("button",{type:"button",class:"row",onclick:()=>{onPick(k);close()}},el("div",{class:"main"},el("div",{class:"t"},k.naziv||k.sku),el("div",{class:"s"},[k.sku,k.brend,"zaliha "+(k.zaliha===""||k.zaliha==null?"?":k.zaliha)+" "+(k.jed||"")].filter(Boolean).join(" · "))),el("div",{class:"side"},el("div",{class:"amt"},k.prodajna!==""&&k.prodajna!=null?eur(k.prodajna):"bez cijene")))):[el("div",{class:"empty"},Object.keys(cache.katalog).length?"Nema rezultata.":"Katalog je prazan. Prvo dodaj artikle u Više, Katalog.")]))};
   s.addEventListener("input",draw);draw();
   layer.replaceChildren(el("div",{class:"scrim",style:"z-index:50",onclick:e=>{if(e.target===e.currentTarget)close()}},el("div",{class:"sheet",role:"dialog","aria-label":"Odaberi artikl iz kataloga"},el("div",{class:"hd"},el("h3",{},"Artikl iz kataloga"),el("button",{type:"button",class:"btn small",onclick:close},"Zatvori")),el("div",{style:"padding:4px 16px 16px;display:grid;gap:10px;overflow-y:auto"},s,list))));
 }
+function openServicePicker(onPick){
+  const layer=$("#layer2");const close=()=>layer.replaceChildren();
+  const pr=svcPrices();
+  const btn=(label,sub,fn)=>el("button",{type:"button",class:"row",onclick:()=>{fn();close()}},el("div",{class:"main"},el("div",{class:"t"},label),el("div",{class:"s"},sub||" ")));
+  layer.replaceChildren(el("div",{class:"scrim",style:"z-index:50",onclick:e=>{if(e.target===e.currentTarget)close()}},el("div",{class:"sheet",role:"dialog","aria-label":"Odaberi rad"},el("div",{class:"hd"},el("h3",{},"Rad / usluga"),el("button",{type:"button",class:"btn small",onclick:close},"Zatvori")),
+    el("div",{class:"list",style:"padding:4px 16px 16px;overflow-y:auto"},...SVC.map(s=>btn(s.n,"po "+s.j+(pr[s.n]?" · zadnja cijena "+eur(pr[s.n]):""),()=>onPick({n:s.n,j:s.j,c:pr[s.n]||0}))),btn("Drugi rad…","upiši vlastiti naziv",()=>onPick({n:"",j:"m²",c:0}))))));
+}
 function openForm(sh,id,prefill){
-  const S=SHEETS[sh],isNew=!id,rec=isNew?{}:Object.assign({},cache[sh][id]);
-  if(isNew){for(const f of S.fields){if(f.def==="today")rec[f.k]=today();else if(f.def)rec[f.k]=f.def}if(S.prefix)rec[S.idk]=nextId(sh);if(prefill)Object.assign(rec,prefill)}
+  const S=SHEETS[sh];let fresh=!id;const rec=fresh?{}:Object.assign({},cache[sh][id]);
+  if(fresh){for(const f of S.fields){if(f.def==="today")rec[f.k]=today();else if(f.def)rec[f.k]=f.def}if(S.prefix)rec[S.idk]=nextId(sh);if(prefill)Object.assign(rec,prefill)}
   const form=el("form",{novalidate:true,onsubmit:e=>e.preventDefault()});
   const inputs={};
+  const link={kupacid:rec.kupacid||"",ref:rec.ref||""};
   let items=Array.isArray(rec.stavke)?rec.stavke.map(x=>Object.assign({},x)):[];
-  const collect=()=>{const o={};for(const f of S.fields){if(f.t==="calc"||f.t==="items")continue;let v=inputs[f.k].value.trim();if(f.t==="number")v=v===""?"":parseFloat(v.replace(",","."));o[f.k]=v}if(sh==="ponude")o.stavke=items.filter(i=>i.naziv||i.sku).map(i=>({t:i.t,sku:i.sku||"",naziv:i.naziv||"",jed:i.jed||"",kol:n(i.kol),cijena:n(i.cijena),nabavna:n(i.nabavna)}));return o};
-  const readCalc=()=>{const c=calcAll(sh,collect());for(const f of S.fields)if(f.t==="calc"){const v=c[f.k];inputs[f.k].value=(v===""||v==null)?"":(f.pct?v.toFixed(1)+" %":(+v).toFixed(2))}};
-  for(const f of S.fields){
-    if(f.t==="items"){form.append(el("div",{class:"full",id:"items_wrap"}));continue}
-    let inp;const val=rec[f.k]??"";
+  const inputFields=S.fields.filter(f=>!["id","hidden","calc","items"].includes(f.t));
+  const collect=()=>{const o={};for(const f of inputFields){let v=inputs[f.k].value.trim();if(f.t==="number")v=v===""?"":parseFloat(v.replace(",","."));if(f.t==="number"&&v!==""&&isNaN(v))v="";o[f.k]=v}if(sh==="ponude")o.stavke=items.filter(i=>i.naziv||i.sku).map(i=>({t:i.t,sku:i.sku||"",naziv:i.naziv||"",jed:i.jed||"",kol:n(i.kol),cijena:n(i.cijena),nabavna:n(i.nabavna)}));return o};
+  const cur=()=>calcAll(sh,Object.assign({},rec,collect(),sh==="ponude"?{kupacid:link.kupacid,ref:link.ref}:{}));
+  const readCalc=()=>{const c=calcAll(sh,Object.assign({},rec,collect()));for(const f of S.fields)if(f.t==="calc"&&inputs[f.k]){const v=c[f.k];inputs[f.k].value=(v===""||v==null)?"":(f.pct?v.toFixed(1)+" %":(+v).toFixed(2))}};
+  let afterInput=()=>{};
+  const build=f=>{
+    const val=rec[f.k]??"";let inp,shown=null;
     if(f.t==="select"){inp=el("select",{id:"f_"+f.k},el("option",{value:""},"—"),f.o.map(o=>el("option",{value:o,selected:o===val},o)))}
-    else if(f.t==="area"){inp=el("textarea",{id:"f_"+f.k});inp.value=val}
-    else{const type={number:"number",date:"date",tel:"tel",email:"email",url:"url"}[f.t]||"text";inp=el("input",{id:"f_"+f.k,type,inputmode:f.t==="number"?"decimal":null,step:f.t==="number"?"any":null,readonly:(f.t==="id"||f.t==="calc")||(f.k===S.idk&&!isNew)});inp.value=val}
-    if(f.t!=="calc")inp.addEventListener("input",()=>{readCalc();if(sh==="ponude")updOffer()});
+    else if(f.t==="ref"){
+      const opts=Object.values(cache[f.src]).map(r=>[r[SHEETS[f.src].idk],f.lab(r)]).sort((a,b)=>String(b[0]).localeCompare(String(a[0]),undefined,{numeric:true}));
+      if(val&&!cache[f.src][val])opts.push([val,val]);
+      inp=el("select",{id:"f_"+f.k},el("option",{value:""},"—"),opts.map(([v,l])=>el("option",{value:v,selected:v===val},l)));
+    }
+    else if(f.t==="seg"){
+      inp=el("input",{type:"hidden",id:"f_"+f.k});inp.value=val||f.def||f.o[0];
+      const bar=el("div",{class:"seg",role:"group","aria-label":f.l},f.o.map(o=>el("button",{type:"button","data-v":o,"aria-pressed":String(inp.value===o),onclick:()=>{inp.value=o;bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===o)));inp.dispatchEvent(new Event("input",{bubbles:true}))}},o)));
+      shown=bar;
+    }
+    else if(f.t==="area"){inp=el("textarea",{id:"f_"+f.k,placeholder:f.ph||null});inp.value=val}
+    else{const type={number:"number",date:"date",tel:"tel",email:"email",url:"url"}[f.t]||"text";inp=el("input",{id:"f_"+f.k,type,inputmode:f.t==="number"?"decimal":null,step:f.t==="number"?"any":null,placeholder:f.ph||null,readonly:f.t==="calc",list:(sh==="ponude"&&f.k==="kupac")?"cl_list":null,autocomplete:"off"});inp.value=val}
+    if(f.t!=="calc")inp.addEventListener("input",()=>{readCalc();afterInput(f.k)});
     inputs[f.k]=inp;
-    form.append(el("div",{class:f.full?"full":""},el("label",{for:"f_"+f.k},f.l),inp));
-  }
-  /* --- offer line items (ponude) --- */
-  let updOffer=()=>{},offerLink=null;
+    const parts=[el("label",{for:"f_"+f.k},f.l),shown||inp];
+    if(shown)parts.push(inp);
+    if(f.chips&&f.t==="date")parts.push(el("div",{class:"chips"},[["Danas",0],["Sutra",1],["+3 dana",3],["+7 dana",7]].map(([l,d])=>el("button",{type:"button",class:"btn small",onclick:()=>{inp.value=addDays(d);inp.dispatchEvent(new Event("input",{bubbles:true}))}},l))));
+    return el("div",{class:(f.full||f.t==="items")?"full":""},parts);
+  };
+  const quick=S.fields.filter(f=>!["id","hidden"].includes(f.t)&&(f.q||(f.e&&!fresh)));
+  const more=S.fields.filter(f=>!["id","hidden"].includes(f.t)&&!quick.includes(f)&&!(f.e&&fresh&&false));
+  /* ----- builders ----- */
+  const itemsWrap=el("div",{class:"full"});
+  for(const f of quick){if(f.t==="items"){itemsWrap.id="items_wrap";form.append(itemsWrap)}else form.append(build(f))}
+  /* ----- offer line items ----- */
+  let setPhoneFromClient=()=>{};
   if(sh==="ponude"){
-    const wrap=form.querySelector("#items_wrap");
+    const names=new Map();Object.values(cache.kupci).forEach(k=>k.naziv&&names.set(norm(k.naziv),k.naziv));Object.values(cache.upiti).forEach(u=>u.ime&&!names.has(norm(u.ime))&&names.set(norm(u.ime),u.ime));
+    form.append(el("datalist",{id:"cl_list"},[...names.values()].map(v=>el("option",{value:v}))));
+    setPhoneFromClient=()=>{
+      const nm=norm(inputs.kupac.value);const k=Object.values(cache.kupci).find(x=>norm(x.naziv)===nm);
+      if(k){link.kupacid=k.id;if(!inputs.telefon.value)inputs.telefon.value=k.telefon||"";if(!inputs.grad.value)inputs.grad.value=k.grad||""}
+      else{const u=Object.values(cache.upiti).find(x=>norm(x.ime)===nm);link.kupacid="";if(u){link.ref=u.id;if(!inputs.telefon.value)inputs.telefon.value=u.telefon||"";if(!inputs.grad.value)inputs.grad.value=u.grad||""}}
+    };
+    const wrap=itemsWrap;
+    const sumEl=el("div",{class:"note",style:"text-align:right"});
+    const rowsBox=el("div",{style:"display:grid;gap:8px"});
     const syncTotals=()=>{
       const k=items.filter(i=>i.t==="k"),u=items.filter(i=>i.t==="u");
       if(k.length){inputs.materijal.value=r2(k.reduce((a,i)=>a+lineTotal(i),0));inputs.nabavna.value=r2(k.reduce((a,i)=>a+n(i.kol)*n(i.nabavna),0))}
       if(u.length)inputs.usluga.value=r2(u.reduce((a,i)=>a+lineTotal(i),0));
       inputs.materijal.readOnly=!!k.length;inputs.usluga.readOnly=!!u.length;
-      readCalc();updOffer();drawSum();
+      readCalc();drawSum();
     };
-    const sumEl=el("div",{class:"note",style:"text-align:right"});
-    const rowsBox=el("div",{style:"display:grid;gap:8px"});
-    const dl=el("datalist",{id:"svc_list"},SERVICES.map(s=>el("option",{value:s})));
-    const drawSum=()=>{sumEl.textContent=items.length?("Stavke: "+items.length+" · Materijal "+eur(items.filter(i=>i.t==="k").reduce((a,i)=>a+lineTotal(i),0))+" · Usluge "+eur(items.filter(i=>i.t==="u").reduce((a,i)=>a+lineTotal(i),0))):"Dodaj artikle iz kataloga i radove. Zbrojevi se upisuju u iznose ispod.";};
+    const drawSum=()=>{sumEl.textContent=items.length?("Materijal "+eur(items.filter(i=>i.t==="k").reduce((a,i)=>a+lineTotal(i),0))+" · Radovi "+eur(items.filter(i=>i.t==="u").reduce((a,i)=>a+lineTotal(i),0))):"Dodaj artikle iz kataloga i radove."};
     const drawItems=()=>{
       rowsBox.replaceChildren(...items.map((it,i)=>{
         const tot=el("span",{class:"amt"},eur(lineTotal(it)));
         const upd=()=>{tot.textContent=eur(lineTotal(it));syncTotals()};
-        const name=it.t==="k"?el("div",{class:"t",style:"grid-column:1/-1"},(it.naziv||it.sku),el("span",{class:"s"},"  "+it.sku)):el("input",{id:"it"+i+"_n",list:"svc_list",placeholder:"Rad / usluga","aria-label":"Naziv rada",value:it.naziv||"",style:"grid-column:1/-1",oninput:e=>{it.naziv=e.target.value;syncTotals()}});
-        const q=el("input",{id:"it"+i+"_q",type:"number",inputmode:"decimal",step:"any","aria-label":"Količina",value:it.kol,oninput:e=>{it.kol=e.target.value;upd()}});
-        const p=el("input",{id:"it"+i+"_p",type:"number",inputmode:"decimal",step:"any","aria-label":"Cijena po jedinici €",value:it.cijena,oninput:e=>{it.cijena=e.target.value;upd()}});
+        const name=it.t==="k"?el("div",{class:"t",style:"grid-column:1/-1"},(it.naziv||it.sku),el("span",{class:"s"},"  "+it.sku)):el("input",{id:"it"+i+"_n",placeholder:"Rad / usluga","aria-label":"Naziv rada",value:it.naziv||"",style:"grid-column:1/-1",oninput:e=>{it.naziv=e.target.value;syncTotals()}});
+        const qn=el("input",{id:"it"+i+"_q",type:"number",inputmode:"decimal",step:"any","aria-label":"Količina",value:it.kol,oninput:e=>{it.kol=e.target.value;upd()}});
+        const pr=el("input",{id:"it"+i+"_p",type:"number",inputmode:"decimal",step:"any","aria-label":"Cijena po jedinici €",value:it.cijena,oninput:e=>{it.cijena=e.target.value;upd()}});
         return el("div",{class:"item"},name,
-          el("div",{},el("label",{for:"it"+i+"_q"},"Količina"+(it.jed?" ("+it.jed+")":"")),q),
-          el("div",{},el("label",{for:"it"+i+"_p"},"Cijena €"),p),
+          el("div",{},el("label",{for:"it"+i+"_q"},"Količina"+(it.jed?" ("+it.jed+")":"")),qn),
+          el("div",{},el("label",{for:"it"+i+"_p"},"Cijena €"),pr),
           el("div",{class:"itot"},tot,el("button",{type:"button",class:"btn small danger","aria-label":"Ukloni stavku",onclick:()=>{items.splice(i,1);drawItems();syncTotals()}},"Ukloni")));
       }));
       drawSum();
     };
-    const addK=el("button",{type:"button",class:"btn small",onclick:()=>openPicker(k=>{const ex=items.find(i=>i.t==="k"&&i.sku===k.sku);if(ex)ex.kol=n(ex.kol)+1;else items.push({t:"k",sku:k.sku,naziv:k.naziv||k.sku,jed:k.jed||"",kol:1,cijena:n(k.prodajna),nabavna:n(k.nabavna)});drawItems();syncTotals()})},"+ Artikl iz kataloga");
-    const addU=el("button",{type:"button",class:"btn small",onclick:()=>{items.push({t:"u",sku:"",naziv:"",jed:"m²",kol:1,cijena:0,nabavna:0});drawItems();syncTotals()}},"+ Rad / usluga");
-    wrap.append(el("h2",{class:"sec",style:"margin:8px 0"},"Stavke ponude"),dl,rowsBox,el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"},addK,addU),sumEl);
+    const addK=el("button",{type:"button",class:"btn act",onclick:()=>openCatalogPicker(k=>{const ex=items.find(i=>i.t==="k"&&i.sku===k.sku);if(ex)ex.kol=n(ex.kol)+1;else items.push({t:"k",sku:k.sku,naziv:k.naziv||k.sku,jed:k.jed||"",kol:1,cijena:n(k.prodajna),nabavna:n(k.nabavna)});drawItems();syncTotals()})},"+ Artikl iz kataloga");
+    const addU=el("button",{type:"button",class:"btn act",onclick:()=>openServicePicker(s=>{items.push({t:"u",sku:"",naziv:s.n,jed:s.j,kol:1,cijena:s.c,nabavna:0});drawItems();syncTotals();if(!s.n){const last=document.getElementById("it"+(items.length-1)+"_n");if(last)last.focus()}})},"+ Rad / usluga");
+    wrap.append(el("label",{},"Stavke ponude"),rowsBox,el("div",{class:"two"},addK,addU),sumEl);
     drawItems();
-    updOffer=()=>{if(!offerLink)return;const c=calcAll("ponude",Object.assign({},rec,collect()));offerLink.href="https://wa.me/"+waNum(phoneFor(c))+"?text="+encodeURIComponent(offerText(c,items))};
     setTimeout(()=>{if(items.length)syncTotals()},0);
   }
+  /* ----- extra fields ----- */
+  const moreWrap=el("details",{class:"more full"});
+  const filled=more.filter(f=>f.t!=="calc"&&f.t!=="seg"&&String(rec[f.k]??"").trim()!==""&&!(f.def&&String(rec[f.k])===String(f.def==="today"?today():f.def))).length;
+  moreWrap.append(el("summary",{},"Više polja"+(filled?" ("+filled+" popunjeno)":"")),el("div",{class:"fgrid"},more.map(build)));
+  form.append(moreWrap);
   readCalc();
-  /* --- WhatsApp panel (upiti, kupci) --- */
+  /* auto links */
+  afterInput=k=>{
+    if(sh==="ponude"&&k==="kupac")setPhoneFromClient();
+    if(sh==="financije"&&k==="projekt"){const o=cache.projekti[inputs.projekt.value];if(o&&!inputs.klijent.value)inputs.klijent.value=o.klijent||""}
+  };
+  /* WhatsApp message editor (upiti, kupci) */
+  let waMsg=null;
   if(S.wa){
-    const nameIn=inputs[S.wa],telIn=inputs.telefon;
+    const nameIn=inputs[S.wa];
     const tsel=el("select",{id:"wa_t","aria-label":"Predložak poruke"},WA_T.map((t,i)=>el("option",{value:i},t.l)));
-    const msg=el("textarea",{id:"wa_m"});
-    const link=el("a",{class:"btn primary",target:"_blank",rel:"noopener",style:"display:block;text-align:center;text-decoration:none"},"Otvori WhatsApp");
-    const note=el("div",{class:"note"});
-    const fill=()=>{msg.value=WA_T[+tsel.value].t.replace("{ime}",(nameIn.value.trim().split(/\s+/)[0])||"")};
-    const upd=()=>{const num=waNum(telIn.value);link.href=num?("https://wa.me/"+num+"?text="+encodeURIComponent(msg.value)):"#";link.style.opacity=num?1:.5;link.setAttribute("aria-disabled",num?"false":"true");note.textContent=num?("Broj: +"+num):"Upiši telefon da bi otvorio WhatsApp."};
-    link.addEventListener("click",e=>{if(!waNum(telIn.value))e.preventDefault()});
-    let edited=false;
-    tsel.addEventListener("change",()=>{edited=false;fill();upd()});
-    msg.addEventListener("input",()=>{edited=true;upd()});
-    telIn.addEventListener("input",upd);
-    nameIn.addEventListener("input",()=>{if(!edited){fill();upd()}});
-    fill();upd();
-    form.append(el("div",{class:"full wa"},el("h2",{class:"sec",style:"margin:8px 0"},"WhatsApp"),el("div",{style:"display:grid;gap:8px"},tsel,msg,link,note)));
+    waMsg=el("textarea",{id:"wa_m"});
+    let edited=false;const fill=()=>{waMsg.value=WA_T[+tsel.value].t.replace("{ime}",firstName(nameIn.value))};
+    tsel.addEventListener("change",()=>{edited=false;fill()});waMsg.addEventListener("input",()=>{edited=true});nameIn.addEventListener("input",()=>{if(!edited)fill()});
+    fill();
+    form.append(el("details",{class:"more full"},el("summary",{},"WhatsApp poruka"),el("div",{class:"fgrid"},el("div",{class:"full"},tsel),el("div",{class:"full"},waMsg))));
   }
   const close=()=>{$("#layer").replaceChildren();$("#layer2").replaceChildren()};
-  /* --- save --- */
+  /* ----- save ----- */
   const persist=async()=>{
     const o=collect();
-    if(S.idk==="sku"&&!o.sku){toast("Upiši SKU");inputs.sku.focus();return null}
-    if(sh==="katalog"&&isNew&&cache.katalog[o.sku]){toast("SKU već postoji");return null}
+    const problem=S.req&&S.req(o);if(problem){toast(problem);return null}
+    if(sh==="katalog"&&fresh&&cache.katalog[o.sku]){toast("SKU već postoji");return null}
     if(sh==="skladiste"){
-      const qty=n(o.kolicina);if(qty<=0){toast("Količina mora biti veća od nule");return null}
+      const qty=n(o.kolicina);if(!o.sku){toast("Odaberi artikl");return null}if(qty<=0){toast("Količina mora biti veća od nule");return null}
       const changes={};
-      if(!isNew&&rec.sku&&cache.katalog[rec.sku]){const oldProduct=cache.katalog[rec.sku];const reverse=rec.smjer==="Ulaz"?-n(rec.kolicina):n(rec.kolicina);changes[rec.sku]=n(oldProduct.zaliha)+reverse}
-      const product=cache.katalog[o.sku];if(!product){toast("SKU nije pronađen u katalogu");inputs.sku.focus();return null}
+      if(!fresh&&rec.sku&&cache.katalog[rec.sku]){const op=cache.katalog[rec.sku];changes[rec.sku]=n(op.zaliha)+(rec.smjer==="Ulaz"?-n(rec.kolicina):n(rec.kolicina))}
+      const product=cache.katalog[o.sku];if(!product){toast("SKU nije pronađen u katalogu");return null}
       const base=Object.prototype.hasOwnProperty.call(changes,o.sku)?changes[o.sku]:n(product.zaliha);
       const next=base+(o.smjer==="Ulaz"?qty:-qty);if(next<0){toast("Nema dovoljno zalihe. Dostupno: "+base);return null}changes[o.sku]=next;
-      for(const sku of Object.keys(changes)){if(changes[sku]<0){toast("Nije moguće napraviti negativnu zalihu");return null}if(!(await saveRec("katalog",Object.assign({},cache.katalog[sku],{zaliha:changes[sku]}))))return null}
+      for(const sku of Object.keys(changes)){if(!(await saveRec("katalog",Object.assign({},cache.katalog[sku],{zaliha:changes[sku]}))))return null}
     }
     const out=Object.assign({},rec,o);
+    if(sh==="ponude"){
+      const cname=o.kupac;const cl=cache.kupci[link.kupacid];if(cl&&norm(cl.naziv)!==norm(cname))link.kupacid="";
+      if(!link.kupacid){const up=cache.upiti[link.ref]||{};link.kupacid=ensureKupac({naziv:cname,telefon:o.telefon||up.telefon,email:up.email,grad:o.grad||up.grad,tip:up.tip,napomene:up.id?("Iz upita "+up.id):("Iz ponude "+out.id)})}
+      out.kupacid=link.kupacid;out.ref=link.ref;rememberPrices(o.stavke||[]);
+    }
+    if(sh==="projekti"&&["Završeno","Predano"].includes(out.status)&&!out.zavrsetak)out.zavrsetak=today();
+    if(sh==="financije"&&!out.opis){const pr=cache.projekti[out.projekt];out.opis=(out.vrsta==="Rashod"?"Rashod":"Uplata")+(pr?" – "+(pr.klijent||pr.id):"")}
     for(const f of S.fields)if(f.t==="calc")delete out[f.k];
-    return (await saveRec(sh,out))?out:null;
+    if(!(await saveRec(sh,out)))return null;
+    Object.assign(rec,out);fresh=false;return out;
   };
-  /* --- workflow panels --- */
-  const flow=[];
-  if(sh==="upiti"){
-    const linked=recs("ponude").filter(p=>p.ref===rec.id&&!isNew);
-    const mk=el("button",{type:"button",class:"btn primary",onclick:async()=>{
-      const s=await persist();if(!s)return;
-      if(["Novo","Kontaktiran","Kvalificiran"].includes(s.status)){s.status="Priprema ponude";await saveRec("upiti",s)}
-      close();openForm("ponude",null,{ref:s.id,kupac:s.ime,grad:s.grad,vrsta:VRSTA[s.interes]||"Drugo",opis:s.m2?("Površina: "+s.m2+" m²"):""});
-    }},"Napravi ponudu iz upita");
-    flow.push(el("h2",{class:"sec",style:"margin:8px 0"},"Dalje"),mk,...linked.map(p=>el("button",{type:"button",class:"btn",onclick:()=>{close();openForm("ponude",p.id)}},"Otvori ponudu "+p.id+(p.status?" ("+p.status+")":""))));
+  /* ----- big action buttons (existing records) ----- */
+  const acts=[];
+  const act=(label,fn,cls)=>el("button",{type:"button",class:"big "+(cls||""),onclick:async()=>{const s=await persist();if(!s)return;await fn(s)}},el("span",{},label));
+  const waAct=(label,phone,text,after,cls)=>{const a=el("a",{class:"big "+(cls||""),target:"_blank",rel:"noopener",href:"#"},el("span",{},label));a.addEventListener("click",()=>{const num=waNum(phone());a.href="https://wa.me/"+num+"?text="+encodeURIComponent(text());if(!num)toast("Nema telefona. Odaberi kontakt u WhatsAppu.");if(after)after()});return a};
+  if(!fresh||sh==="x"){
+    if(sh==="upiti"){
+      const linked=recs("ponude").filter(p=>p.ref===rec.id);
+      acts.push(waAct("WhatsApp",()=>inputs.telefon.value,()=>waMsg.value,()=>{if(inputs.status.value==="Novo"){inputs.status.value="Kontaktiran";if(!inputs.sljedeci.value)inputs.sljedeci.value=addDays(3);persist();toast("Označeno: kontaktiran")}},"primary"));
+      acts.push(act("Napravi ponudu",async s=>{if(["Novo","Kontaktiran","Kvalificiran"].includes(s.status))await saveRec("upiti",Object.assign({},s,{status:"Priprema ponude"}));close();openForm("ponude",null,{ref:s.id,kupac:s.ime,telefon:s.telefon,grad:s.grad,vrsta:VRSTA[s.interes]||"",opis:s.m2?("Površina: "+s.m2+" m²"):""})},"primary"));
+      linked.forEach(p=>acts.push(el("button",{type:"button",class:"big",onclick:()=>{close();openForm("ponude",p.id)}},el("span",{},"Ponuda "+p.id),el("small",{},p.status||""))));
+    }
+    if(sh==="kupci"){
+      acts.push(waAct("WhatsApp",()=>inputs.telefon.value,()=>waMsg.value,null,"primary"));
+      acts.push(act("Nova ponuda",s=>{close();openForm("ponude",null,{kupac:s.naziv,kupacid:s.id,telefon:s.telefon,grad:s.grad})},"primary"));
+    }
+    if(sh==="ponude"){
+      acts.push(waAct("Pošalji na WhatsApp",()=>phoneFor(cur()),()=>offerText(cur(),items),()=>{if(["U pripremi",""].includes(inputs.status.value)){inputs.status.value="Poslano";inputs.poslano.value=today();persist();toast("Ponuda označena kao poslana")}},"primary"));
+      const ex=Object.values(cache.projekti).find(x=>x.ponuda===rec.id);
+      acts.push(ex?el("button",{type:"button",class:"big",onclick:()=>{close();openForm("projekti",ex.id)}},el("span",{},"Objekt "+ex.id)):act("Prihvaćeno, otvori objekt",async s=>{const o=await acceptOffer(s);if(o){close();openForm("projekti",o.id)}},"primary"));
+      acts.push(act("Zadatak: nazvati",s=>{close();openForm("zadaci",null,{ref:s.kupacid||s.id,klijent:s.kupac,zadatak:"Nazvati "+(s.kupac||"klijenta")+" u vezi ponude "+s.id,rok:addDays(2)})}));
+      acts.push(act("Odbijeno",async s=>{await saveRec("ponude",Object.assign({},s,{status:"Izgubljeno"}));close();toast("Ponuda označena kao izgubljena")}));
+    }
+    if(sh==="projekti"){
+      const o0=cur();
+      acts.push(act("Naplata +",s=>{close();openForm("financije",null,{vrsta:"Prihod",iznos:objDue(s)||"",projekt:s.id,klijent:s.klijent,opis:"Uplata – "+(s.klijent||s.id),kategorija:"Radovi",placeno:"Plaćeno"})},"primary"));
+      acts.push(act("Trošak −",s=>{close();openForm("financije",null,{vrsta:"Rashod",projekt:s.id,klijent:s.klijent,kategorija:"Materijal"})}));
+      const st=NEXT_STEP[o0.status];
+      if(st)acts.push(act(st[1],async s=>{await advanceProject(s);close();toast("Status: "+st[0])},"primary"));
+      acts.push(waAct("WhatsApp klijentu",()=>inputs.telefon.value||phoneFor(cur()),()=>"Dobar dan "+firstName(inputs.klijent.value)+", ",null));
+    }
+    if(sh==="zadaci"&&!["Završeno","Otkazano"].includes(rec.status))acts.push(act("Gotovo",async s=>{await saveRec("zadaci",Object.assign({},s,{status:"Završeno"}));close();toast("Zadatak završen")},"primary"));
   }
-  if(sh==="ponude"){
-    const kid=()=>rec.kupacid||(cache.kupci[rec.ref]?rec.ref:"");
-    const hasK=!isNew&&kid()&&cache.kupci[kid()];
-    const addClient=el("button",{type:"button",class:"btn",onclick:async()=>{
-      if(hasK){close();openForm("kupci",kid());return}
-      if(!inputs.kupac.value.trim()){toast("Upiši ime kupca");inputs.kupac.focus();return}
-      const s=await persist();if(!s)return;
-      const up=cache.upiti[s.ref]||{};const cid=nextId("kupci");
-      const k={id:cid,naziv:up.ime||s.kupac,tip:up.tip||"",kontakt:"",telefon:up.telefon||"",email:up.email||"",adresa:"",grad:up.grad||s.grad||"",oib:"",pref:"",zadnja:"",prodaja:"",napomene:up.id?("Iz upita "+up.id):("Iz ponude "+s.id)};
-      if(!(await saveRec("kupci",k)))return;
-      s.kupacid=cid;if(!(await saveRec("ponude",s)))return;
-      close();openForm("ponude",s.id);toast("Kupac dodan: "+cid);
-    }},hasK?("Otvori kupca "+kid()):"Dodaj klijenta u Kupce");
-    const addTask=el("button",{type:"button",class:"btn",onclick:async()=>{
-      const s=await persist();if(!s)return;
-      close();openForm("zadaci",null,{ref:s.kupacid||s.ref||s.id,klijent:s.kupac,zadatak:"Nazvati "+(s.kupac||"klijenta")+" u vezi ponude "+s.id,rok:addDays(3),prio:"Srednji"});
-    }},"Napravi zadatak");
-    const addProject=el("button",{type:"button",class:"btn primary",onclick:async()=>{
-      const s=await persist();if(!s)return;
-      if(!["Prihvaćeno","Isporučeno/Završeno"].includes(s.status)&&!confirm("Ponuda još nije prihvaćena. Ipak otvoriti objekt?"))return;
-      close();openForm("projekti",null,{klijent:s.kupac,grad:s.grad,vrsta:s.vrsta,ponuda:s.id,vrijednost:s.ukupno||0,status:"Dogovoreno"});
-    }},"Otvori objekt iz ponude");
-    offerLink=el("a",{class:"btn",target:"_blank",rel:"noopener",style:"display:block;text-align:center;text-decoration:none"},"Pošalji ponudu na WhatsApp");
-    updOffer();
-    flow.push(el("h2",{class:"sec",style:"margin:8px 0"},"Dalje"),addClient,addTask,addProject,offerLink,el("div",{class:"note"},"Ako klijent nema broj u upitu ili kupcima, WhatsApp će ponuditi odabir kontakta."));
-  }
-  if(flow.length)form.append(el("div",{class:"full",style:"display:grid;gap:8px"},flow));
+  if(acts.length)form.prepend(el("div",{class:"bigs full"},acts));
+  /* ----- footer ----- */
   let armed=false;
-  const delBtn=isNew?null:el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi brisanje";return}await delRec(sh,id);close();toast("Obrisano")}},"Obriši");
+  const delBtn=fresh?null:el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi brisanje";return}await delRec(sh,id);close();toast("Obrisano")}},"Obriši");
   const ft=el("div",{class:"ft"},delBtn,el("button",{type:"button",class:"btn",onclick:close},"Odustani"),el("button",{type:"button",class:"btn primary",onclick:async()=>{if(await persist()){close();toast("Spremljeno")}}},"Spremi"));
   $("#layer").replaceChildren(el("div",{class:"scrim",onclick:e=>{if(e.target===e.currentTarget)close()}},
-    el("div",{class:"sheet",role:"dialog","aria-label":isNew?S.one:S.title_(rec)},el("div",{class:"hd"},el("h3",{},isNew?S.one:S.title_(calcAll(sh,rec))),el("button",{type:"button",class:"btn small","aria-label":"Zatvori",onclick:close},"Zatvori")),form,ft)));
-  if(isNew&&!prefill){const ff=S.fields.find(f=>f.t!=="id"&&f.t!=="calc"&&f.t!=="items"&&f.t!=="date"&&f.t!=="select");if(ff)inputs[ff.k].focus()}
+    el("div",{class:"sheet",role:"dialog","aria-label":fresh?S.one:S.title_(rec)},el("div",{class:"hd"},el("h3",{},fresh?S.one:S.title_(calcAll(sh,rec))),el("button",{type:"button",class:"btn small","aria-label":"Zatvori",onclick:close},"Zatvori")),form,ft)));
+  if(fresh&&!prefill){const ff=quick.find(f=>["text","tel","number","area"].includes(f.t));if(ff&&inputs[ff.k])inputs[ff.k].focus()}
 }
+
 
 /* ---------- XLSX writer (stored zip, no dependencies) ---------- */
 //XLSX-BEGIN
@@ -521,14 +752,13 @@ async function exportXlsx(){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_CRM_"+today()+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Excel datoteka preuzeta");
 }
 
+
 /* ---------- boot ---------- */
 $("#fab").addEventListener("click",()=>openForm(view));
-$("#expBtn").addEventListener("click",exportXlsx);
-$("#backupBtn").addEventListener("click",backupJson);
-$("#restoreBtn").addEventListener("click",()=>$("#restoreFile").click());
 $("#restoreFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""});
 render();
 initStore();
+
 </script>
 
 <script>
@@ -536,4 +766,3 @@ if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
 }
 </script>
-</body></html>

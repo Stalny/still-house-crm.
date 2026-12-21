@@ -1,5 +1,5 @@
 // Povećaj broj verzije kad objaviš novu verziju aplikacije.
-const CACHE = "still-house-crm-v2";
+const CACHE = "still-house-crm-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
