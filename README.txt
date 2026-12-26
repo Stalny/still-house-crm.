@@ -11,3 +11,6 @@ STILL-HOUSE CRM 3.0
 
 Дані зберігаються тільки в цьому браузері на цьому пристрої.
 Регулярно робіть «Sigurnosna kopija» (Više -> Podaci). Не очищайте дані сайту без копії.
+
+Verzija 3.1: kalendar (gumb "U kalendar", izvoz .ics, raspored 7 dana na Danas) i fotografije objekta (prije/poslije).
+Fotografije su samo u ovom pregledniku; za prijenos koristi "Kopija s fotografijama".

@@ -147,6 +147,17 @@ details.more .fgrid .full{grid-column:1/-1}
 .sheet input,.sheet select{min-height:48px;font-size:16px}
 .sheet .ft .btn{min-height:52px;font-size:16px}
 @media (max-width:420px){details.more .fgrid{grid-template-columns:minmax(0,1fr)}}
+
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.ph{position:relative;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--surface)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .tag{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:rgba(20,28,40,.78);color:#fff}
+.ph .tag.after{background:var(--accent)}
+.vwr{background:var(--bg);width:100%;max-width:720px;max-height:96%;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden}
+.vwr img{max-width:100%;max-height:62vh;object-fit:contain;background:#000}
+.vwr .ft{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.vwr .ft .btn{flex:1 1 40%;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+a.big{text-decoration:none}
 </style>
 
 <div id="app">
@@ -211,8 +222,8 @@ const SHEETS={
   fields:[F("id","ID objekta","id"),F("kupacid","ID kupca","hidden"),F("ponuda","ID ponude","hidden"),
    F("klijent","Klijent","text",{q:1,full:1}),F("adresa","Adresa objekta","text",{q:1,full:1}),F("vrijednost","Ugovorena vrijednost €","number",{q:1}),
    F("placeno","Plaćeno €","calc",{f:r=>objPaid(r),e:1}),F("preostalo","Preostalo €","calc",{f:r=>objDue(r),e:1}),
-   F("status","Status","select",{o:O.oStatus,def:"Dogovoreno",e:1}),
-   F("datum","Datum otvaranja","date",{def:"today"}),F("telefon","Telefon","tel"),F("grad","Grad"),F("vrsta","Vrsta radova","select",{o:O.vrsta}),F("m2","Površina m²","number"),F("avans","Avans upisan ručno (stari unos) €","number"),F("pocetak","Početak radova","date"),F("rok","Planirani završetak","date"),F("zavrsetak","Stvarni završetak","date"),F("trosak","Stvarni trošak €","number"),F("napomene","Napomene","area",{full:1})],
+   F("status","Status","select",{o:O.oStatus,def:"Dogovoreno",e:1}),F("pocetak","Početak radova","date",{e:1,chips:1}),F("rok","Planirani završetak","date",{e:1,chips:1}),
+   F("datum","Datum otvaranja","date",{def:"today"}),F("telefon","Telefon","tel"),F("grad","Grad"),F("vrsta","Vrsta radova","select",{o:O.vrsta}),F("m2","Površina m²","number"),F("avans","Avans upisan ručno (stari unos) €","number"),F("zavrsetak","Stvarni završetak","date"),F("trosak","Stvarni trošak €","number"),F("napomene","Napomene","area",{full:1})],
   title_:r=>r.klijent||r.id,sub:r=>[r.adresa||r.grad,r.m2?r.m2+" m²":""].filter(Boolean).join(" · "),status:"status",amt:r=>r.vrijednost?eur(r.vrijednost):"",statusOpts:O.oStatus,
   active:r=>!["Predano","Otkazano"].includes(r.status),req:o=>o.klijent?null:"Upiši klijenta"},
  financije:{title:"Financije",one:"Prihod ili rashod",prefix:"F",idk:"id",
@@ -307,6 +318,125 @@ function openImport(){
 }
 
 
+
+/* ---------- photos (IndexedDB, only on this device) ---------- */
+const PDB={db:null};
+function pdb(){return PDB.db?Promise.resolve(PDB.db):new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("IndexedDB nije dostupan"));const r=indexedDB.open("stillhouse_crm_photos",1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore("photos",{keyPath:"id"});s.createIndex("obj","obj")};r.onsuccess=()=>{PDB.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})}
+async function ptx(mode,fn){const db=await pdb();return new Promise((res,rej)=>{const t=db.transaction("photos",mode);let req;try{req=fn(t.objectStore("photos"))}catch(e){rej(e);return}t.oncomplete=()=>res(req&&"result" in req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const photoPut=p=>ptx("readwrite",s=>s.put(p));
+const photoDel=id=>ptx("readwrite",s=>s.delete(id));
+const photoAll=()=>ptx("readonly",s=>s.getAll());
+const photosOf=obj=>ptx("readonly",s=>s.index("obj").getAll(obj));
+const photosClear=()=>ptx("readwrite",s=>s.clear());
+async function photoDelObj(obj){const l=await photosOf(obj);for(const p of l)await photoDel(p.id)}
+async function compressImage(file){
+  let src;
+  try{src=await createImageBitmap(file)}
+  catch(e){src=await new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("Format slike nije podržan"));im.src=u})}
+  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,sc=Math.min(1,1600/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Slika nije obrađena")),"image/jpeg",.82));
+}
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const dataURLToBlob=u=>fetch(u).then(r=>r.blob());
+function viewPhoto(p,onChange){
+  const layer=$("#layer2");const u=URL.createObjectURL(p.blob);
+  const close=()=>{URL.revokeObjectURL(u);layer.replaceChildren()};
+  let armed=false;
+  const del=el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi";return}await photoDel(p.id);close();onChange();toast("Fotografija obrisana")}},"Obriši");
+  const other=p.tag==="Prije"?"Poslije":"Prije";
+  const flip=el("button",{type:"button",class:"btn",onclick:async()=>{await photoPut(Object.assign({},p,{tag:other}));close();onChange()}},"Oznaka: "+other);
+  const dl=el("a",{class:"btn",href:u,download:"Still-house_"+p.obj+"_"+p.tag+"_"+new Date(p.ts).toISOString().slice(0,10)+".jpg"},"Preuzmi");
+  layer.replaceChildren(el("div",{class:"scrim viewer",style:"z-index:55",onclick:e=>{if(e.target===e.currentTarget)close()}},
+    el("div",{class:"vwr",role:"dialog","aria-label":"Fotografija objekta"},el("img",{src:u,alt:"Fotografija objekta, "+p.tag}),
+      el("div",{class:"note",style:"padding:8px 16px 0"},p.tag+" · "+dmy(new Date(p.ts).toISOString().slice(0,10))),
+      el("div",{class:"ft"},del,flip,dl,el("button",{type:"button",class:"btn primary",onclick:close},"Zatvori")))));
+}
+function photoSection(objId){
+  const grid=el("div",{class:"pgrid"}),cnt=el("span",{}),urls=[];
+  let tag="Prije";
+  const draw=async()=>{
+    urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+    let list;try{list=await photosOf(objId)}catch(e){grid.replaceChildren(el("div",{class:"note",style:"grid-column:1/-1"},"Fotografije nisu dostupne u ovom pregledniku."));return}
+    list.sort((a,b)=>a.ts-b.ts);cnt.textContent=list.length?" ("+list.length+")":"";
+    grid.replaceChildren(...(list.length?list.map(p=>{const u=URL.createObjectURL(p.blob);urls.push(u);return el("button",{type:"button",class:"ph","aria-label":"Fotografija, "+p.tag,onclick:()=>viewPhoto(p,draw)},el("img",{src:u,alt:p.tag}),el("span",{class:"tag"+(p.tag==="Poslije"?" after":"")},p.tag))}):[el("div",{class:"note",style:"grid-column:1/-1"},"Još nema fotografija.")]));
+  };
+  const fileIn=el("input",{type:"file",accept:"image/*",multiple:true,id:"ph_file",hidden:true});
+  fileIn.addEventListener("change",async()=>{
+    const files=[...fileIn.files];fileIn.value="";let ok=0;
+    for(const f of files){try{const blob=await compressImage(f);const ts=Date.now()+ok;await photoPut({id:objId+":"+ts+"-"+ok,obj:objId,tag,ts,blob});ok++}catch(e){toast("Slika nije spremljena: "+(e.message||"greška"))}}
+    if(ok)toast("Dodano fotografija: "+ok);draw();
+  });
+  const add=t=>el("button",{type:"button",class:"btn act",onclick:()=>{tag=t;fileIn.click()}},"+ Foto "+t.toLowerCase());
+  const box=el("div",{class:"full"},el("label",{},"Fotografije",cnt),grid,el("div",{class:"two"},add("Prije"),add("Poslije")),fileIn);
+  draw();return box;
+}
+
+
+/* ---------- calendar (CRM -> Google Calendar) ---------- */
+const WD=["ned","pon","uto","sri","čet","pet","sub"];
+const ymd=s=>String(s).replace(/-/g,"");
+const plus1=s=>addDays(Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5)+1);
+const lineJoin=a=>a.filter(Boolean).join("\n");
+function evProject(o){
+  const s=o.pocetak||o.rok;if(!s)return null;const e=(o.rok&&o.rok>=s)?o.rok:s;
+  return{uid:o.id,title:"Still-house: "+(o.klijent||o.id)+(o.vrsta?" – "+o.vrsta:""),start:s,end:plus1(e),loc:[o.adresa,o.grad].filter(Boolean).join(", "),
+    desc:lineJoin([o.telefon&&"Tel: "+o.telefon,o.m2&&o.m2+" m²",n(o.vrijednost)>0&&"Vrijednost: "+eur(o.vrijednost),o.ponuda&&"Ponuda "+o.ponuda,o.napomene])};
+}
+function evTask(z){
+  if(!z.rok)return null;
+  return{uid:z.id,title:"Zadatak: "+(z.zadatak||z.id),start:z.rok,end:plus1(z.rok),loc:"",desc:lineJoin([z.klijent&&"Klijent: "+z.klijent,z.rezultat])};
+}
+function evUpit(u){
+  if(!u.sljedeci)return null;
+  return{uid:u.id+"-kontakt",title:"Nazvati: "+(u.ime||u.telefon||u.id),start:u.sljedeci,end:plus1(u.sljedeci),loc:"",desc:lineJoin([u.telefon&&"Tel: "+u.telefon,u.interes&&"Interes: "+u.interes,u.biljeske])};
+}
+function calEvents(){
+  const ev=[];
+  recs("projekti").filter(o=>!["Predano","Otkazano"].includes(o.status)).forEach(o=>{const e=evProject(o);if(e)ev.push(e)});
+  recs("zadaci").filter(SHEETS.zadaci.active).forEach(z=>{const e=evTask(z);if(e)ev.push(e)});
+  recs("upiti").filter(u=>!["Dobiveno","Izgubljeno"].includes(u.status)).forEach(u=>{const e=evUpit(u);if(e)ev.push(e)});
+  return ev;
+}
+const googleUrl=e=>"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.title)+"&dates="+ymd(e.start)+"/"+ymd(e.end)+"&details="+encodeURIComponent(e.desc||"")+"&location="+encodeURIComponent(e.loc||"");
+const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+function icsFold(line){
+  const enc=new TextEncoder();if(enc.encode(line).length<=74)return line;
+  const out=[];let cur="",bytes=0,limit=74;
+  for(const ch of line){const b=enc.encode(ch).length;if(bytes+b>limit){out.push(cur);cur=ch;bytes=b;limit=73}else{cur+=ch;bytes+=b}}
+  out.push(cur);return out.join("\r\n ");
+}
+function buildIcs(events){
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Still-house CRM//HR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Still-house CRM"];
+  for(const e of events){
+    L.push("BEGIN:VEVENT","UID:"+e.uid+"@still-house-crm","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(e.start),"DTEND;VALUE=DATE:"+ymd(e.end),"SUMMARY:"+icsEsc(e.title));
+    if(e.loc)L.push("LOCATION:"+icsEsc(e.loc));if(e.desc)L.push("DESCRIPTION:"+icsEsc(e.desc));
+    L.push("END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n")+"\r\n";
+}
+function downloadIcs(){
+  const ev=calEvents();
+  if(!ev.length){toast("Nema datuma za izvoz. Upiši početak radova, rok zadatka ili sljedeći kontakt.");return}
+  const blob=new Blob([buildIcs(ev)],{type:"text/calendar;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_kalendar_"+today()+".ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("Kalendar izvezen: "+ev.length+" događaja");
+}
+function scheduleItems(days){
+  const t=today(),end=addDays(days),out=[];
+  recs("projekti").filter(o=>!["Predano","Otkazano"].includes(o.status)).forEach(o=>{
+    const s=o.pocetak||o.rok,e=o.rok||o.pocetak;if(!s||e<t||s>end)return;
+    out.push({d:s>t?s:t,t:o.klijent||o.id,sub:["Objekt",o.vrsta,(o.pocetak&&o.rok&&o.pocetak!==o.rok)?("do "+dmy(o.rok)):""].filter(Boolean).join(" · "),open:()=>openForm("projekti",o.id)});
+  });
+  recs("zadaci").filter(z=>SHEETS.zadaci.active(z)&&z.rok>t&&z.rok<=end).forEach(z=>out.push({d:z.rok,t:z.zadatak||z.id,sub:"Zadatak"+(z.klijent?" · "+z.klijent:""),open:()=>openForm("zadaci",z.id)}));
+  recs("upiti").filter(u=>!["Dobiveno","Izgubljeno"].includes(u.status)&&u.sljedeci>t&&u.sljedeci<=end).forEach(u=>out.push({d:u.sljedeci,t:u.ime||u.telefon||u.id,sub:"Nazvati",open:()=>openForm("upiti",u.id)}));
+  return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+const dayLabel=d=>{if(d===today())return"danas";if(d===addDays(1))return"sutra";const x=new Date(d+"T00:00:00");return WD[x.getDay()]+" "+dmy(d).slice(0,6)};
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const n=v=>(v===""||v==null||isNaN(+v))?0:+v;
@@ -380,14 +510,18 @@ async function saveRec(sh,rec){const id=rec[SHEETS[sh].idk];const old=cache[sh][
 async function delRec(sh,id){const old=cache[sh][id];if(sh==="skladiste"&&old){const product=cache.katalog[old.sku];if(product){const delta=old.smjer==="Ulaz"?-n(old.kolicina):n(old.kolicina);const next=n(product.zaliha)+delta;if(next<0){toast("Nije moguće poništiti kretanje zalihe");return}if(!(await saveRec("katalog",Object.assign({},product,{zaliha:next}))))return}}delete cache[sh][id];if(!lsSave(sh)){cache[sh][id]=old;return}render()}
 function initStore(){lsLoad();render()}
 function lastBackup(){try{return localStorage.getItem(LS("lastbackup"))||""}catch(e){return""}}
-function backupJson(){
+async function backupJson(withPhotos){
   const payload={app:"Still House CRM",version:3,created_at:new Date().toISOString(),data:cache};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  if(withPhotos===true){
+    try{const all=await photoAll();payload.photos=[];for(const p of all)payload.photos.push({id:p.id,obj:p.obj,tag:p.tag,ts:p.ts,data:await blobToDataURL(p.blob)})}
+    catch(e){toast("Fotografije nisu uključene: "+(e.message||"greška"))}
+  }
+  const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Still-house_backup_"+(withPhotos===true?"s-fotografijama_":"")+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   try{localStorage.setItem(LS("lastbackup"),today())}catch(e){}
-  toast("Sigurnosna kopija preuzeta");render();
+  toast(withPhotos===true?"Kopija s fotografijama preuzeta ("+(payload.photos?payload.photos.length:0)+" slika)":"Sigurnosna kopija preuzeta");render();
 }
-function importBackup(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const source=data.data||data;if(!source||typeof source!=="object")throw Error("Neispravna datoteka");if(!confirm("Uvoz će zamijeniti postojeće podatke u CRM-u. Nastaviti?"))return;for(const sh of Object.keys(cache)){cache[sh]=source[sh]&&typeof source[sh]==="object"?source[sh]:{};lsSave(sh)}render();toast("Podaci su vraćeni iz sigurnosne kopije")}catch(e){toast("Uvoz nije uspio: "+e.message)}};reader.readAsText(file)}
+function importBackup(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const source=data.data||data;if(!source||typeof source!=="object")throw Error("Neispravna datoteka");if(!confirm("Uvoz će zamijeniti postojeće podatke u CRM-u. Nastaviti?"))return;for(const sh of Object.keys(cache)){cache[sh]=source[sh]&&typeof source[sh]==="object"?source[sh]:{};lsSave(sh)}render();if(Array.isArray(data.photos)&&data.photos.length){photosClear().then(async()=>{let k=0;for(const p of data.photos){try{await photoPut({id:p.id,obj:p.obj,tag:p.tag,ts:p.ts,blob:await dataURLToBlob(p.data)});k++}catch(e){}}toast("Vraćeno: podaci i fotografije ("+k+")")}).catch(()=>toast("Podaci su vraćeni, fotografije nisu"))}else toast("Podaci su vraćeni iz sigurnosne kopije")}catch(e){toast("Uvoz nije uspio: "+e.message)}};reader.readAsText(file)}
 
 /* ---------- views ---------- */
 let view="pregled",q="",statusF="",showAll=false;
@@ -438,7 +572,9 @@ function renderMore(m){
     el("h2",{class:"sec",style:"margin-top:4px"},"Evidencije"),el("div",{class:"list"},MORE_VIEWS.map(go)),
     el("h2",{class:"sec"},"Podaci"),
     el("div",{class:"bigs"},
-      el("button",{class:"big primary",onclick:backupJson},el("span",{},"Sigurnosna kopija"),el("small",{},lb?"zadnja: "+dmy(lb):"još nije napravljena")),
+      el("button",{class:"big primary",onclick:()=>backupJson()},el("span",{},"Sigurnosna kopija"),el("small",{},lb?"zadnja: "+dmy(lb):"još nije napravljena")),
+      el("button",{class:"big",onclick:()=>backupJson(true)},el("span",{},"Kopija s fotografijama"),el("small",{},"veća datoteka")),
+      el("button",{class:"big",onclick:downloadIcs},el("span",{},"Kalendar (.ics)"),el("small",{},"objekti, zadaci, kontakti")),
       el("button",{class:"big",onclick:exportXlsx},el("span",{},"Izvoz u Excel"),el("small",{},"svi popisi u jednoj datoteci")),
       el("button",{class:"big",onclick:()=>$("#restoreFile").click()},el("span",{},"Vrati iz kopije"),el("small",{},"JSON datoteka")),
       el("button",{class:"big",onclick:openImport},el("span",{},"Meta leadovi"),el("small",{},"uvoz CSV-a"))),
@@ -476,6 +612,8 @@ function renderDash(m){
     el("div",{class:"kpi"+(dueTotal>0?" alert":"")},el("div",{class:"l"},"Čeka naplatu"),el("div",{class:"n"},eur(dueTotal)),el("div",{class:"s"},(dueObjs.length+dueFin.length)+" "+((dueObjs.length+dueFin.length)===1?"klijent":"klijenata")))));
   const att=[];
   const sec=(title,cards)=>{if(!cards.length)return;att.push(el("h2",{class:"sec"},title+" ("+cards.length+")"),el("div",{class:"list"},cards))};
+  /* raspored 7 dana */
+  {const sch=scheduleItems(7);if(sch.length)att.push(el("h2",{class:"sec"},"Idućih 7 dana ("+sch.length+")"),el("div",{class:"list"},sch.map(x=>el("button",{type:"button",class:"row",onclick:x.open},el("div",{class:"main"},el("div",{class:"t"},x.t),el("div",{class:"s"},x.sub)),el("div",{class:"side"},el("span",{class:"pill"},dayLabel(x.d)))))))}
   /* zadaci */
   sec("Zadaci za danas",Z.filter(z=>["Otvoreno","U tijeku","Čeka klijenta"].includes(z.status)&&z.rok&&z.rok<=t).sort((a,b)=>a.rok>b.rok?1:-1).map(z=>card(z.zadatak||"(bez opisa)",[z.klijent,z.rok<t?"kasni od "+dmy(z.rok):"danas"].filter(Boolean).join(" · "),z.rok<t?"bad":"",
     CBTN("Gotovo",()=>patchRec("zadaci",z.id,{status:"Završeno"}).then(()=>toast("Zadatak završen")),"primary"),CBTN("Otvori",()=>openForm("zadaci",z.id)))));
@@ -502,7 +640,7 @@ function renderDash(m){
   /* backup podsjetnik */
   const hasData=Object.values(cache).some(c=>Object.keys(c).length);
   const lb=lastBackup();
-  if(hasData&&(!lb||daysSince(lb)>=7))att.push(el("h2",{class:"sec"},"Sigurnost podataka"),el("div",{class:"list"},card("Napravi sigurnosnu kopiju",lb?"zadnja prije "+daysSince(lb)+" dana":"još nije napravljena","warn",CBTN("Preuzmi kopiju",backupJson,"primary"))));
+  if(hasData&&(!lb||daysSince(lb)>=7))att.push(el("h2",{class:"sec"},"Sigurnost podataka"),el("div",{class:"list"},card("Napravi sigurnosnu kopiju",lb?"zadnja prije "+daysSince(lb)+" dana":"još nije napravljena","warn",CBTN("Preuzmi kopiju",()=>backupJson(),"primary"))));
   if(att.length)wrap.append(el("h2",{class:"sec big-sec"},"Treba pažnju"),...att);
   else wrap.append(el("div",{class:"empty",style:"margin-top:16px"},hasData?"Za danas nema obveza. Sve je riješeno.":"Još nema zapisa. Počni s gumbom + Upit."));
   /* objekti u radu */
@@ -613,6 +751,7 @@ function openForm(sh,id,prefill){
   const moreWrap=el("details",{class:"more full"});
   const filled=more.filter(f=>f.t!=="calc"&&f.t!=="seg"&&String(rec[f.k]??"").trim()!==""&&!(f.def&&String(rec[f.k])===String(f.def==="today"?today():f.def))).length;
   moreWrap.append(el("summary",{},"Više polja"+(filled?" ("+filled+" popunjeno)":"")),el("div",{class:"fgrid"},more.map(build)));
+  if(sh==="projekti"&&!fresh)form.append(photoSection(rec.id));
   form.append(moreWrap);
   readCalc();
   /* auto links */
@@ -690,10 +829,16 @@ function openForm(sh,id,prefill){
     }
     if(sh==="zadaci"&&!["Završeno","Otkazano"].includes(rec.status))acts.push(act("Gotovo",async s=>{await saveRec("zadaci",Object.assign({},s,{status:"Završeno"}));close();toast("Zadatak završen")},"primary"));
   }
+  if(!fresh){
+    const calBtn=(label,mk)=>{const a=el("a",{class:"big",target:"_blank",rel:"noopener",href:"#"},el("span",{},label));a.addEventListener("click",e=>{const ev=mk();if(!ev){e.preventDefault();toast("Prvo upiši datum");return}a.href=googleUrl(ev)});return a};
+    if(sh==="projekti")acts.push(calBtn("U kalendar",()=>evProject(Object.assign({},rec,{pocetak:inputs.pocetak.value,rok:inputs.rok.value,klijent:inputs.klijent.value,adresa:inputs.adresa.value}))));
+    if(sh==="zadaci")acts.push(calBtn("U kalendar",()=>evTask(Object.assign({},rec,{rok:inputs.rok.value,zadatak:inputs.zadatak.value,klijent:inputs.klijent.value}))));
+    if(sh==="upiti")acts.push(calBtn("U kalendar",()=>evUpit(Object.assign({},rec,{sljedeci:inputs.sljedeci.value,ime:inputs.ime.value,telefon:inputs.telefon.value}))));
+  }
   if(acts.length)form.prepend(el("div",{class:"bigs full"},acts));
   /* ----- footer ----- */
   let armed=false;
-  const delBtn=fresh?null:el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi brisanje";return}await delRec(sh,id);close();toast("Obrisano")}},"Obriši");
+  const delBtn=fresh?null:el("button",{type:"button",class:"btn danger",onclick:async e=>{if(!armed){armed=true;e.target.textContent="Potvrdi brisanje";return}await delRec(sh,id);if(sh==="projekti")photoDelObj(id).catch(()=>{});close();toast("Obrisano")}},"Obriši");
   const ft=el("div",{class:"ft"},delBtn,el("button",{type:"button",class:"btn",onclick:close},"Odustani"),el("button",{type:"button",class:"btn primary",onclick:async()=>{if(await persist()){close();toast("Spremljeno")}}},"Spremi"));
   $("#layer").replaceChildren(el("div",{class:"scrim",onclick:e=>{if(e.target===e.currentTarget)close()}},
     el("div",{class:"sheet",role:"dialog","aria-label":fresh?S.one:S.title_(rec)},el("div",{class:"hd"},el("h3",{},fresh?S.one:S.title_(calcAll(sh,rec))),el("button",{type:"button",class:"btn small","aria-label":"Zatvori",onclick:close},"Zatvori")),form,ft)));
