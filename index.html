@@ -426,13 +426,13 @@ function downloadIcs(){
   toast("Kalendar izvezen: "+ev.length+" događaja");
 }
 function scheduleItems(days){
-  const t=today(),end=addDays(days),out=[];
+  const t=today(),end=addDays(days),out=[];const S=v=>String(v==null?"":v);
   recs("projekti").filter(o=>!["Predano","Otkazano"].includes(o.status)).forEach(o=>{
-    const s=o.pocetak||o.rok,e=o.rok||o.pocetak;if(!s||e<t||s>end)return;
+    const s=S(o.pocetak||o.rok),e=S(o.rok||o.pocetak);if(!s||e<t||s>end)return;
     out.push({d:s>t?s:t,t:o.klijent||o.id,sub:["Objekt",o.vrsta,(o.pocetak&&o.rok&&o.pocetak!==o.rok)?("do "+dmy(o.rok)):""].filter(Boolean).join(" · "),open:()=>openForm("projekti",o.id)});
   });
-  recs("zadaci").filter(z=>SHEETS.zadaci.active(z)&&z.rok>t&&z.rok<=end).forEach(z=>out.push({d:z.rok,t:z.zadatak||z.id,sub:"Zadatak"+(z.klijent?" · "+z.klijent:""),open:()=>openForm("zadaci",z.id)}));
-  recs("upiti").filter(u=>!["Dobiveno","Izgubljeno"].includes(u.status)&&u.sljedeci>t&&u.sljedeci<=end).forEach(u=>out.push({d:u.sljedeci,t:u.ime||u.telefon||u.id,sub:"Nazvati",open:()=>openForm("upiti",u.id)}));
+  recs("zadaci").filter(z=>SHEETS.zadaci.active(z)&&S(z.rok)>t&&S(z.rok)<=end).forEach(z=>out.push({d:S(z.rok),t:z.zadatak||z.id,sub:"Zadatak"+(z.klijent?" · "+z.klijent:""),open:()=>openForm("zadaci",z.id)}));
+  recs("upiti").filter(u=>!["Dobiveno","Izgubljeno"].includes(u.status)&&S(u.sljedeci)>t&&S(u.sljedeci)<=end).forEach(u=>out.push({d:S(u.sljedeci),t:u.ime||u.telefon||u.id,sub:"Nazvati",open:()=>openForm("upiti",u.id)}));
   return out.sort((a,b)=>a.d.localeCompare(b.d));
 }
 const dayLabel=d=>{if(d===today())return"danas";if(d===addDays(1))return"sutra";const x=new Date(d+"T00:00:00");return WD[x.getDay()]+" "+dmy(d).slice(0,6)};
@@ -613,7 +613,7 @@ function renderDash(m){
   const att=[];
   const sec=(title,cards)=>{if(!cards.length)return;att.push(el("h2",{class:"sec"},title+" ("+cards.length+")"),el("div",{class:"list"},cards))};
   /* raspored 7 dana */
-  {const sch=scheduleItems(7);if(sch.length)att.push(el("h2",{class:"sec"},"Idućih 7 dana ("+sch.length+")"),el("div",{class:"list"},sch.map(x=>el("button",{type:"button",class:"row",onclick:x.open},el("div",{class:"main"},el("div",{class:"t"},x.t),el("div",{class:"s"},x.sub)),el("div",{class:"side"},el("span",{class:"pill"},dayLabel(x.d)))))))}
+  {let sch=[];try{sch=scheduleItems(7)}catch(e){console.error(e)}if(sch.length)att.push(el("h2",{class:"sec"},"Idućih 7 dana ("+sch.length+")"),el("div",{class:"list"},sch.map(x=>el("button",{type:"button",class:"row",onclick:x.open},el("div",{class:"main"},el("div",{class:"t"},x.t),el("div",{class:"s"},x.sub)),el("div",{class:"side"},el("span",{class:"pill"},dayLabel(x.d)))))))}
   /* zadaci */
   sec("Zadaci za danas",Z.filter(z=>["Otvoreno","U tijeku","Čeka klijenta"].includes(z.status)&&z.rok&&z.rok<=t).sort((a,b)=>a.rok>b.rok?1:-1).map(z=>card(z.zadatak||"(bez opisa)",[z.klijent,z.rok<t?"kasni od "+dmy(z.rok):"danas"].filter(Boolean).join(" · "),z.rok<t?"bad":"",
     CBTN("Gotovo",()=>patchRec("zadaci",z.id,{status:"Završeno"}).then(()=>toast("Zadatak završen")),"primary"),CBTN("Otvori",()=>openForm("zadaci",z.id)))));
@@ -901,8 +901,9 @@ async function exportXlsx(){
 /* ---------- boot ---------- */
 $("#fab").addEventListener("click",()=>openForm(view));
 $("#restoreFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""});
-render();
-initStore();
+addEventListener("error",e=>{const m=document.getElementById("main");if(m&&!m.children.length)m.textContent="Greška: "+e.message+" ("+(e.lineno||"?")+")"});
+try{render()}catch(e){document.getElementById("main").textContent="Greška: "+e.message}
+try{initStore()}catch(e){document.getElementById("main").textContent="Greška: "+e.message}
 
 </script>
 
